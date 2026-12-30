@@ -2,13 +2,19 @@
 
 A manager approves a request for a missing bank statement. One minute later, the client uploads a file. **Should the reminder still go out?**
 
-[**Try the demo**](https://coreibytes.github.io/Create-Coreibytes-close-review/) · [Offline download](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Rollout guide](pilot.md) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
+[**See the workflow**](https://coreibytes.github.io/Create-Coreibytes-close-review/) · [Offline download](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Rollout guide](pilot.md) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
 
 Run the demo online or open the downloaded HTML file offline. All records are fictional. No messages are sent.
 
-[![Close Review shows one complete statement, a misleading filename at a second firm and the request awaiting a manager](preview/review.jpg)](https://coreibytes.github.io/Create-Coreibytes-close-review/)
+[![One shared review process, two CPA firms and five possible changes before a reminder goes out](preview/review.jpg)](https://coreibytes.github.io/Create-Coreibytes-close-review/)
 
-## Try it in three clicks
+## The two-firm review
+
+[Open the overview](https://coreibytes.github.io/Create-Coreibytes-close-review/#workflow). Change the upload and watch the recommendation change. **Copy case link** shares only the selected scenario. It never shares a session or its history.
+
+Try [a file with three pages but no page 3](https://coreibytes.github.io/Create-Coreibytes-close-review/#workflow/duplicate). The last two pages both say 2. A manager must obtain a fresh copy and verify it. A count alone cannot detect this problem. The exercise supplies page numbers as sample metadata.
+
+## Try it in three clicks from the [review desk](https://coreibytes.github.io/Create-Coreibytes-close-review/#review)
 
 Two fictional accounting firms have clients with accounts ending in 4821. Each firm must decide using only its own evidence.
 
@@ -18,13 +24,16 @@ Cedar’s checklist is stale. Aster Studio supplied all four November pages. At 
 2. **Upload November statement** to simulate the client’s response.
 3. **Recheck before release** to stop the reminder. Reconciliation stays with a bookkeeper.
 
-Inspect the evidence in **History**. Choose **Replay** to change the second step.
+A reviewer can **Put on hold** before approval or while waiting for a file. Choose a reason, then reopen the request. A new draft needs a fresh approval. History shows the current firm’s events and the exact document versions behind each decision. Replay clears the simulation after confirmation.
+
+To follow a longer case, choose **Missing page** instead of the complete upload. Check the change, approve the revised draft, then choose **Upload November statement** and recheck. Two approvals, zero client emails.
 
 | Portal event | Expected result after recheck |
 | --- | --- |
 | November statement | Retire the draft and approval. |
 | Wrong month | September arrives. Require fresh approval. |
 | Missing page | Retire the old draft and request a complete statement with fresh approval. |
+| Repeated page | Hold for a manager. Obtain a new copy and verify the page numbers again. |
 | Other account | Withhold the record. A manager must correct it before rechecking. |
 | No upload | Record one simulated receipt. |
 
@@ -46,18 +55,22 @@ These are proposed targets. Compare each firm against its own baseline. Before a
 
 ### See where the average fails
 
-Open **Pilot plan → Compare firms** to try four fixed examples. The first shows 75% adoption overall, but only 60% at Harbor. Download the decision to see the counts and the proposed next step. The examples stay separate from the adjustable forecast. To reproduce the same calculation from the command line, run `node pilot.js baseline`, replacing `baseline` with `improved`, `quality` or `incident` as needed.
+Open the [pilot plan](https://coreibytes.github.io/Create-Coreibytes-close-review/#pilot) to try four fixed examples. The first shows 75% adoption overall, but only 60% at Harbor. Check the five skipped reviews and test moving the work into one queue. The change from 60 to 80 assisted reviews at Harbor is a scenario to test. The five examples cannot predict an adoption lift. A privacy incident stops both pilots even when the averages look good. Download the decision to see the counts and the proposed next step. The examples stay separate from the adjustable forecast. To reproduce the same calculation from the command line, run `node pilot.js baseline`, replacing `baseline` with `improved`, `quality` or `incident` as needed.
 
 ## Onboard reviewers in an existing AI tool
 
-Run the tests and generate a single-client exercise from the repository root with Node.js 22+.
+In **Pilot plan**, open **Train a backup reviewer**. The exercise tracks first attempts and repeats missed cases. Its score measures practice performance only.
+
+Under [Test a file](https://coreibytes.github.io/Create-Coreibytes-close-review/#lab), select **Test this case with another AI tool**. Copy the instructions and fictional evidence into an approved assistant and check its answer independently. No hosted model is connected.
+
+You can also generate a single-client exercise from the repository root with Node.js 22+.
 
 ```sh
 node --test tests/*.test.cjs
 node skill/packet.cjs harbor
 ```
 
-Paste the second command’s output into a fresh conversation in a firm-approved tool. Repeat separately with `cedar`, `late`, `wrong`, `none`, `partial` and `mismatch`. Each packet includes [review instructions](skill/SKILL.md). Use the [reviewer guide](skill/review.md) to check citations, decisions and approval status. Estimate accuracy on unseen cases from each firm.
+Paste the second command’s output into a fresh conversation in a firm-approved tool. Repeat separately with `cedar`, `late`, `wrong`, `none`, `partial`, `duplicate` and `mismatch`. Each packet includes [review instructions](skill/SKILL.md). Use the [reviewer guide](skill/review.md) to check citations, decisions and approval status. Estimate accuracy on unseen cases from each firm.
 
 ## How it works and where it stops
 
@@ -71,12 +84,14 @@ The [invoice replay](https://coreibytes.github.io/Create-Coreibytes-close-review
 
 ## Run locally
 
-Open `index.html` for the review queue or `invoice/site/index.html` for the invoice replay. Neither requires a server. After editing the root HTML, CSS or scripts, refresh the offline build and verify it.
+Open `index.html` for the two-firm overview or `invoice/site/index.html` for the invoice replay. Neither requires a server. After editing the root HTML, CSS or scripts, refresh the offline build and verify it.
 
 ```sh
 node scripts/pack.cjs
 node scripts/pack.cjs --check
 node --test tests/*.test.cjs
 ```
+
+The pack command also regenerates `guide.js` from the shared review instructions. For an optional browser test with Python Playwright and Chromium installed, run `python tests/browser_flow.py`. This checks both builds at three widths, including holds, correction, replay, scoped history, training and the pilot decision.
 
 Built by [Habib Ferdous](https://www.linkedin.com/in/habibferdous/) with synthetic records.

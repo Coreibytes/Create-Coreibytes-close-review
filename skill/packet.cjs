@@ -3,15 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {create} = require('../engine.js');
-const cases = {cedar: 'Cedar', harbor: 'Harbor', late: 'Harbor', wrong: 'Harbor', none: 'Harbor', partial: 'Harbor', mismatch: 'Harbor'};
+const cases = {cedar: 'Cedar', harbor: 'Harbor', late: 'Harbor', wrong: 'Harbor', none: 'Harbor', partial: 'Harbor', mismatch: 'Harbor', duplicate: 'Harbor'};
 const key = process.argv[2];
 if (!Object.hasOwn(cases,key)) {
-  console.error('Choose one scenario: cedar, harbor, late, wrong, none, partial, mismatch');
+  console.error('Choose one scenario: cedar, harbor, late, wrong, none, partial, mismatch, duplicate');
   process.exit(1);
 }
 const e = create();
 e.scan();
-if (['late', 'wrong', 'none', 'partial', 'mismatch'].includes(key)) {
+if (['late', 'wrong', 'none', 'partial', 'mismatch', 'duplicate'].includes(key)) {
   e.approve('Manager');
   e.arrive(key === 'late' ? 'valid' : key);
 }

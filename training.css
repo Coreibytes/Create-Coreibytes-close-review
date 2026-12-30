@@ -1,0 +1,67 @@
+.reviewer-training {
+  margin: 16px 0;
+  border: 1px solid #ccdcd5;
+  border-radius: 15px;
+  background: white;
+  color: var(--ink);
+  scroll-margin-top: 16px;
+}
+.reviewer-training summary {
+  padding: 17px 22px;
+  border-radius: 14px;
+  background: #edf7f1;
+  color: #075c50;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reviewer-training[open] summary { border-radius: 14px 14px 0 0; }
+.reviewer-training summary span { margin-left: 10px; color: #324d4f; font-weight: 400; }
+.reviewer-training summary:hover { background: #e1f3e9; }
+.reviewer-training summary:focus-visible { outline: 3px solid #ce790e; outline-offset: 3px; }
+.reviewer-training .training-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  padding: 22px;
+  font-size: 15px;
+}
+.reviewer-training .kicker { color: var(--jade); }
+.reviewer-training h3 { font-size: 20px; margin-bottom: 8px; }
+.reviewer-training p { color: #405b60; line-height: 1.55; }
+.reviewer-training .training-answers { display: grid; gap: 8px; }
+.reviewer-training .training-answers button {
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid #b3cec4;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #18514a;
+}
+.reviewer-training .training-answers button:hover {
+  border-color: var(--jade);
+  background: #edf7f1;
+}
+.reviewer-training .training-feedback { padding: 15px 17px; border-radius: 12px; }
+.reviewer-training .training-feedback.right { background: #e9f6f0; color: #134d42; }
+.reviewer-training .training-feedback.miss { background: #fff5e3; color: #74430a; }
+.reviewer-training .training-feedback p { font-size: 14px; margin-top: 5px; }
+.reviewer-training .primary {
+  margin-top: 12px;
+  min-height: 44px;
+  width: auto;
+  padding: 9px 17px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+@media (max-width: 740px) {
+  .reviewer-training summary { padding: 13px 14px; }
+  .reviewer-training summary span { display: block; margin: 3px 0 0; font-size: 14px; }
+  .reviewer-training .training-body { grid-template-columns: 1fr; padding: 16px 14px; gap: 14px; }
+  .reviewer-training .training-feedback { padding: 13px; }
+  .reviewer-training .primary { width: 100%; }
+}

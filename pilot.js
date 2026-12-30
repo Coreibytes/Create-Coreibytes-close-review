@@ -3,6 +3,18 @@
 (function(root) {
   'use strict';
   const cases = Object.freeze(['baseline','improved','quality','incident']);
+  const skips = Object.freeze([
+    'A second form asked for the same client ID.',
+    'Staff had to retype the period from the checklist.',
+    'Two screens required the same account suffix.',
+    'Staff had to copy a review note into a second queue.',
+    'The manager was out. No one knew who covered.'
+  ]);
+  const finding = 'Harbor fell 15 reviews short of the target. Staff traced five of 40 skipped reviews. Four required double entry. One had no clear backup reviewer.';
+  const change = 'Have Harbor’s lead map checklist fields into the existing queue and name a backup. Keep manager approval in place.';
+  const assumptions = 'Assume 10 minutes manually or 4 with assistance and rework. Value time at $60/hour, less $150 per firm per month. Setup excluded.';
+  const thresholds = 'Each firm needs at least 75% adoption, 98% reviewer agreement and positive capacity value after cost. A critical incident stops both pilots.';
+
   function assess(row) {
     const {name,eligible,used,agreed,incident,minutesSaved,rate,cost} = row;
     if (typeof name !== 'string' || !name.trim() || typeof incident !== 'boolean' ||
@@ -35,62 +47,139 @@
     const eligible = cedar.eligible + harbor.eligible;
     const pooled = {adoption:used/eligible, quality:(cedar.agreed+harbor.agreed)/used,
       minutes:cedar.minutes+harbor.minutes, net:cedar.net+harbor.net};
-    const decision = harbor.incident ? 'Pause the workflow across both firms.' :
+    const decision = harbor.incident || cedar.incident ? 'Pause the workflow across both firms.' :
       harbor.flags.includes('quality') ? 'Review the three disagreements at Harbor.' :
-      harbor.flags.includes('adoption') ? 'Hold expansion at Harbor.' :
+      harbor.flags.length ? 'Hold expansion at Harbor.' :
+      cedar.flags.length ? 'Hold expansion at Cedar.' :
       'Bring both firms to partner review.';
     const action = {
-      baseline:'Watch five skipped cases with Harbor staff. Find out what slows them down before investing in training.',
-      improved:'Both firms meet the proposed targets. Have each partner check a fresh sample before expanding.',
-      quality:'Staff use it more, but only 77 of 80 decisions match the reviewer. Check the source records and retest.',
-      incident:'A document crossed firm boundaries. Preserve the evidence, alert the owners and return to manual review.'
+      baseline:change,
+      improved:'Have each partner check a fresh sample and sign off before expanding.',
+      quality:'Hold expansion. Compare each disputed decision with the original statement. Correct the rule or handoff and retest on fresh cases.',
+      incident:'Stop assisted reviews. Preserve the evidence, alert both owners and return to the manual checklist. Test isolation before restarting.'
     }[choice];
     return {choice,cedar,harbor,pooled,decision,action};
   }
+
+  const pct = x => (x*100).toFixed(1).replace(/\.0$/,'')+'%';
+  const price = x => '$'+x.toLocaleString('en-US');
+  const hours = f => f.minutes/60+' h';
+  const scenarios = {
+    baseline:'Uneven adoption', improved:'After queue change',
+    quality:'Review errors', incident:'Privacy incident'
+  };
+  const reasons = {
+    baseline:finding,
+    improved:'One queue removes double entry. Assume 20 more assisted reviews next month. Five cases can’t predict that gain.',
+    quality:'Harbor reaches 80% adoption, but only 77 of 80 decisions match the reviewer. The target requires at least 79 matches.',
+    incident:'A document crossed firm boundaries. One critical incident overrides adoption, quality and financial results.'
+  };
+  function delta(harbor) {
+    const before=compare().harbor;
+    return [
+      ['Adoption',pct(before.adoption),pct(harbor.adoption)],
+      ['Agreement',before.agreed+'/'+before.used,harbor.agreed+'/'+harbor.used],
+      ['Time freed',hours(before),hours(harbor)],
+      ['Value after cost',price(before.net),price(harbor.net)]
+    ];
+  }
+  function report(r) {
+    const lines=['Close Review  /  Two-firm example  /  Fictional data', 'Scenario: '+r.choice+' — '+scenarios[r.choice],
+      ...[r.cedar,r.harbor].map(f=>f.name+' | '+f.decision+' | Adoption '+f.used+'/'+f.eligible+
+         ' | Agreement '+f.agreed+'/'+f.used+' | Time freed '+hours(f)+' | Capacity after cost '+price(f.net)+
+         ' | Critical incidents '+Number(f.incident)),
+      'Pooled adoption '+pct(r.pooled.adoption)+'. Net capacity value '+price(r.pooled.net)+'.',
+      '', r.decision, reasons[r.choice]];
+    if (r.choice==='baseline') lines.push(...skips.map((note,i)=>(i+1)+'. '+note));
+    if (r.choice==='improved') lines.push(finding,change,'Harbor | Before | Simulated',...delta(r.harbor).map(row=>row.join(' | ')));
+    return [...lines,r.action,'',thresholds,assumptions,
+      'This example is separate from the adjustable projection. No client records or realized savings.'].join('\n');
+  }
   if(typeof module!=='undefined' && module.exports) {
-    module.exports={compare,assess,cases};
+    module.exports={compare,assess,cases,report};
     if(require.main===module) console.log(JSON.stringify(compare(process.argv[2]),null,2));
     return;
   }
-  const pct = x => (x*100).toFixed(1).replace(/\.0$/,'')+'%';
-  const price = x => '$'+x.toLocaleString('en-US');
-  function report(r) {
-    return ['Close Review  /  Two-firm example  /  Fictional data', 'Scenario: '+r.choice,
-      ...[r.cedar,r.harbor].map(f=>f.name+' | '+f.decision+' | Adoption '+f.used+'/'+f.eligible+
-         ' | Agreement '+f.agreed+'/'+f.used+' | Capacity after cost '+price(f.net)),
-      'Pooled adoption '+pct(r.pooled.adoption)+'. Net capacity value '+price(r.pooled.net)+'.',
-      r.decision, r.action, 'Assumptions per firm: 100 eligible reviews, 6 minutes saved per assisted review, $60/hour, $150 monthly cost.',
-      'Thresholds: 75% adoption, 98% reviewer agreement, positive capacity value and no critical incident.',
-      'This example is separate from the adjustable projection. No client records or realized savings.'].join('\n');
+
+  function firm(f) {
+    const status = f.decision==='Stop' ? 'stop' : f.flags.length ? 'warn' : 'pass';
+    return `<article data-hold="${f.flags.join(' ')}">
+      <h3>${f.name} <span class="${status}">${f.decision}</span></h3>
+      <div class="usage"><span class="sr">Adoption</span><strong>${pct(f.adoption)}</strong> <span>${f.used} / ${f.eligible} assisted</span></div>
+      <div class="meter" aria-hidden="true"><i style="width:${pct(f.adoption)}"></i></div>
+      <div class="agreement"><span>Agreement</span><strong>${f.agreed} / ${f.used} · ${pct(f.quality)}</strong></div>
+      <div><span>Time freed</span><strong>${hours(f)}</strong></div>
+      <div><span>Value after cost</span><strong>${price(f.net)}</strong></div>
+      <div><span>Critical incidents</span><strong>${Number(f.incident)}</strong></div>
+    </article>`;
+  }
+  function verdict({choice,decision,action,harbor}) {
+    const baseline=choice==='baseline';
+    const followup = {
+      baseline:['improved','Test one queue'], improved:['quality','Test review errors'],
+      quality:['incident','Test a privacy incident'], incident:['baseline','Back to baseline']
+    }[choice];
+    return `<div class="verdict" data-case="${choice}">
+      <div class="kicker">${choice==='improved'?'Simulated next month':'Expansion decision'}</div>
+      <h2 tabindex="-1">${decision}</h2>
+      <p>${reasons[choice]}</p>
+      ${choice==='improved'?`<table>
+        <thead><tr><th scope="col">Harbor</th><th scope="col">Before</th><th scope="col">Simulated</th></tr></thead>
+        <tbody>${delta(harbor).map(([label,a,b])=>`<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody>
+      </table>`:''}
+      <p>${action}</p>
+      <div class="pilotActions">
+        ${baseline?'<button type="button" aria-expanded="false" aria-controls="skipNotes">See all five skips</button>':''}
+        <button type="button" data-next="${followup[0]}">${followup[1]} <span aria-hidden="true">→</span></button>
+      </div>
+      ${baseline?`<ol hidden id="skipNotes">${skips.map(note=>`<li>${note}</li>`).join('')}</ol>`:''}
+    </div>`;
   }
   root.renderPilotComparison = function(host) {
     if (!host) return;
     host.innerHTML = `<details class="firms" id="firms">
-      <summary>Compare firms <span>Can one average hide a problem?</span></summary>
+      <summary>Compare firms <span>Should the pilot expand?</span></summary>
       <div class="firmBody">
-       <p>Try four fictional months. These numbers stay separate from the calculator.</p>
-       <div class="scenarios" role="group" aria-label="Example month">
-        ${cases.map((id,i)=>`<button type="button" data-month="${id}" aria-pressed="false">${['Uneven adoption','After coaching','Review errors','Privacy incident'][i]}</button>`).join('')}
+       <div class="pilotTools">
+        <div class="scenarios" role="group" aria-label="Example month">
+         ${cases.map(id=>`<button type="button" data-month="${id}" aria-pressed="false">${scenarios[id]}</button>`).join('')}
+        </div>
+        <button type="button" class="brief">Download decision (.txt)</button>
        </div>
-       <div class="firmFindings" aria-live="polite" aria-atomic="true"></div>
-       <p>Targets for each firm are 75% adoption, 98% agreement and positive capacity value. A critical incident stops both pilots.</p>
-       <p>Each firm has 100 eligible reviews. Assume 6 minutes saved per assisted review at $60 an hour, less $150 monthly cost per firm.</p>
-       <button type="button" class="brief">Download decision (.txt)</button>
+       <div class="firmFindings"></div>
+       <div class="sr" role="status"></div>
+       <p class="pilotNote"><b>Fictional month, separate from the calculator.</b> ${assumptions}</p>
       </div></details>`;
     let active;
-    function load(id) {
+    function load(id,focus=false) {
       active=compare(id);
       host.querySelectorAll('[data-month]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.month===id)));
-      const {cedar,harbor,pooled,decision,action}=active;
+      const {cedar,harbor,pooled,decision}=active;
       host.querySelector('.firmFindings').innerHTML=`
-       <p class="pooled">Combined adoption <b>${pct(pooled.adoption)}</b> · Agreement <b>${pct(pooled.quality)}</b> · Net capacity value <b>${price(pooled.net)}</b></p>
-       <div class="twin">${[cedar,harbor].map(f=>`<article>
-        <h3>${f.name} <span class="${f.decision==='Stop'?'stop':f.flags.length?'warn':'pass'}">${f.decision}</span></h3>
-        <div><span>Adoption</span><strong>${f.used} / ${f.eligible} · ${pct(f.adoption)}</strong></div>
-        <div><span>Agreement</span><strong>${f.agreed} / ${f.used} · ${pct(f.quality)}</strong></div>
-        <div><span>Net capacity value</span><strong>${price(f.net)}</strong></div>
-       </article>`).join('')}</div>
-       <div class="verdict"><strong>${decision}</strong> ${action}</div>`;
+       <div class="firmMetrics">
+        <p class="pooled"><span>Combined adoption <b>${pct(pooled.adoption)}</b></span><span>Agreement <b>${pct(pooled.quality)}</b></span><span>After cost <b>${price(pooled.net)}</b></span></p>
+        <div class="twin">${firm(cedar)}${firm(harbor)}</div>
+        <p class="targets">${thresholds}</p>
+       </div>
+       ${verdict(active)}`;
+      host.querySelector('[data-next]').onclick=e=>load(e.currentTarget.dataset.next,true);
+      const toggle=host.querySelector('[aria-controls="skipNotes"]');
+      if (toggle) toggle.onclick=()=>{
+        const notes=host.querySelector('#skipNotes');
+        notes.hidden=!notes.hidden;
+        toggle.setAttribute('aria-expanded',String(!notes.hidden));
+        toggle.textContent=notes.hidden?'See all five skips':'Hide skips';
+        if (!notes.hidden && notes.getBoundingClientRect().bottom>window.innerHeight)
+          notes.scrollIntoView({block:'nearest'});
+      };
+      host.querySelector('[role="status"]').textContent=focus?'':decision+' '+reasons[id];
+      if (focus) {
+        const heading=host.querySelector('.verdict h2');
+        heading.focus({preventScroll:true});
+        const panel=heading.parentElement;
+        if(panel.getBoundingClientRect().top<0 || panel.getBoundingClientRect().bottom>window.innerHeight)
+          panel.scrollIntoView({block:'start'});
+      }
     }
     host.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>load(b.dataset.month));
     host.querySelector('.brief').onclick=()=>{
@@ -103,7 +192,5 @@
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     };
     load('baseline');
-    const detail=host.querySelector('details');
-    detail.ontoggle=()=>{ if(detail.open&&detail.getBoundingClientRect().bottom>window.innerHeight) detail.scrollIntoView({block:'start'}); };
   };
 })(typeof window==='undefined'?globalThis:window);

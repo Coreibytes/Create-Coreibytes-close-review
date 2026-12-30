@@ -5,24 +5,34 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#082633">
   <title>Close Review · Habib Ferdous</title>
-  <meta name="description" content="Review sample bank statement requests across two accounting firms, then see what happens when a new file arrives before release.">
+  <meta name="description" content="Should you ask the client twice? Test two CPA firms’ bank statement reviews and decide when to expand a pilot.">
+  <meta property="og:title" content="Close Review · A month-end workflow for two CPA firms">
+  <meta property="og:description" content="Change the file that arrives before a reminder goes out. See what a manager needs to check and when a bookkeeper can take over.">
+  <meta property="og:image" content="https://coreibytes.github.io/Create-Coreibytes-close-review/preview/review.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23082633'/%3E%3Cpath d='M6 7h15M6 13h8M6 19l7 6L26 10' fill='none' stroke='%239eeacb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pilot.css">
+  <link rel="stylesheet" href="training.css">
+  <link rel="stylesheet" href="workflow.css">
   <script defer src="engine.js"></script>
   <script defer src="pilot.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="training.js"></script>
+  <script defer src="workflow.js"></script>
   <script defer src="ui.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to review</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#review" aria-label="Close Review by Habib Ferdous">
+      <a class="brand" href="#workflow" aria-label="Close Review by Habib Ferdous">
         <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 7h23M4 15h13M4 23l10 10 21-22"/>
         </svg>
         <span>Close Review <small>by Habib Ferdous</small></span>
       </a>
       <nav aria-label="Workspace">
+        <a href="#workflow"><span data-icon="map"></span>Overview</a>
         <a href="#review"><span data-icon="split"></span>Review desk</a>
         <a href="#lab"><span data-icon="file"></span>Test a file</a>
         <a href="#pilot"><span data-icon="chart"></span>Pilot plan</a>
@@ -35,6 +45,7 @@
   </header>
   <main class="wrap" id="main" tabindex="-1">
     <noscript>This interactive review requires JavaScript. Enable it and reload the page to begin.</noscript>
+    <section id="overview" hidden aria-label="Workflow overview"></section>
     <div id="hero"></div>
     <section id="queue" aria-label="Statement review"></section>
     <section id="sandbox" hidden aria-label="Statement test"></section>

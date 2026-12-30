@@ -1,0 +1,79 @@
+/* Two-firm decision. Keep the comparison independent of the forecast controls. */
+#compare-pilot .firms {box-shadow:var(--shadow)}
+#compare-pilot summary:focus-visible {outline:3px solid #ce790e;outline-offset:-4px}
+#compare-pilot .firmBody {padding:18px 22px 15px}
+#compare-pilot .pilotTools,
+#compare-pilot .pooled,
+#compare-pilot .pilotActions {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#compare-pilot .brief {border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+#compare-pilot .firmFindings {display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;margin-top:16px}
+#compare-pilot .pooled {margin:0 0 12px;gap:5px 12px;color:var(--soft)}
+#compare-pilot .pooled b {font-size:18px;color:var(--ink);margin-left:2px}
+#compare-pilot .twin {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#compare-pilot article {padding:14px 16px;min-width:0}
+#compare-pilot article h3 {margin-bottom:10px}
+#compare-pilot article h3 span {padding:4px 8px}
+#compare-pilot article>div {font-size:14px;margin-bottom:6px}
+#compare-pilot article>div:last-child {margin-bottom:0}
+#compare-pilot article>div span {color:var(--soft)}
+#compare-pilot .usage {justify-content:flex-start;gap:10px}
+#compare-pilot .usage strong {font:normal 36px/1.1 Georgia,serif;letter-spacing:-1px}
+#compare-pilot .meter {position:relative;background:#e4ece7;border-radius:6px;height:8px;margin:10px 0 15px}
+#compare-pilot .meter i {display:block;background:var(--jade);height:100%;border-radius:inherit}
+#compare-pilot article[data-hold~=adoption] .meter i {background:#b57016}
+#compare-pilot article[data-hold~=quality] .agreement strong {color:#814b00;background:#fff2d9}
+#compare-pilot article:has(.stop) .meter i {background:#8b9fa0}
+#compare-pilot .meter::after {content:'';position:absolute;left:75%;width:2px;inset-block:-4px;background:var(--ink);box-shadow:0 0 0 1px #fff}
+#compare-pilot .targets {margin:10px 0 0}
+#compare-pilot .verdict {display:flex;flex-direction:column;align-items:flex-start;padding:22px 24px;margin:0;border:0;border-radius:14px;background:linear-gradient(120deg,#092635,#0e4143);color:#fbfffc;scroll-margin-top:12px}
+#compare-pilot .verdict[data-case=incident] .kicker {color:#ffc3a8}
+#compare-pilot .verdict h2 {font-size:clamp(22px,2vw,27px);letter-spacing:-.8px;outline:none}
+#compare-pilot .verdict p {margin:10px 0 0;font-size:15px;color:#e3efec}
+#compare-pilot .verdict table {width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px;text-align:right}
+#compare-pilot .verdict th {font-weight:500;text-align:inherit}
+#compare-pilot .verdict th:first-child {text-align:left}
+#compare-pilot .verdict thead {color:var(--mint)}
+#compare-pilot .verdict td,#compare-pilot .verdict th {padding:3px 0;border-bottom:1px solid #ffffff29}
+#compare-pilot .pilotActions {width:100%;justify-content:flex-end;padding-top:18px;margin-top:auto}
+#compare-pilot .pilotActions button {color:#fff;background:none;border-color:#a2c5c2;min-height:44px}
+#compare-pilot .pilotActions button:hover {background:#1b504d}
+#compare-pilot .pilotActions [data-next] {color:#072c2d;background:var(--mint);border-color:var(--mint)}
+#compare-pilot .pilotActions [data-next]:hover {background:#d3f8e9}
+#compare-pilot #skipNotes {margin:12px 0 0;padding:0 0 0 22px;font-size:14px;scroll-margin-bottom:24px}
+#compare-pilot #skipNotes li+li {margin-top:5px}
+#compare-pilot #skipNotes li::marker {color:var(--mint);font-weight:bold}
+#compare-pilot .pilotNote {font-size:13px;margin:14px 0 0}
+@media (max-width:1100px) {
+  #compare-pilot .firmFindings {gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+  #compare-pilot .verdict {padding:17px}
+  #compare-pilot article {padding:12px}
+  #compare-pilot .pilotActions button {padding-inline:8px;font-size:13px}
+}
+@media (max-width:930px) {
+  #compare-pilot .firmFindings {grid-template-columns:1fr}
+  #compare-pilot .firmBody {display:flex;flex-direction:column}
+  #compare-pilot .pilotTools {display:contents}
+  #compare-pilot .brief {order:1;align-self:center;margin-top:8px}
+  #compare-pilot .scenarios {display:grid;grid-template-columns:repeat(4,1fr)}
+  #compare-pilot .scenarios button {padding:8px 5px;min-height:44px}
+}
+@media (max-width:670px) {
+  #compare-pilot .firmBody {padding:12px}
+  #compare-pilot summary span {font-size:14px}
+  #compare-pilot .scenarios {grid-template-columns:repeat(2,1fr)}
+  #compare-pilot .pooled {justify-content:flex-start;font-size:13px;gap:0 12px;margin-bottom:8px}
+  #compare-pilot .pooled span:first-child {width:100%;font-size:15px}
+  #compare-pilot .pooled b {font-size:inherit}
+  #compare-pilot .pooled span:first-child b {font-size:20px}
+  #compare-pilot .twin {gap:8px}
+  #compare-pilot article {text-align:center;padding:12px 5px}
+  #compare-pilot article h3,#compare-pilot article>div {flex-direction:column;gap:1px;margin:0 0 7px;font-size:13px}
+  #compare-pilot article h3 {font-size:18px;gap:4px}
+  #compare-pilot article h3 span {font-size:12px;padding:4px}
+  #compare-pilot article>.usage {gap:1px}
+  #compare-pilot article>.meter {flex-direction:row;margin:8px 7px 13px}
+  #compare-pilot .targets {font-size:13px}
+  #compare-pilot .verdict {padding:16px}
+  #compare-pilot .verdict table {font-size:13px}
+  #compare-pilot .pilotActions button {flex:1 0 auto}
+}

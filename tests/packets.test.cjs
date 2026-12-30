@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const {create} = require('../engine.js');
 
-test('all seven exercises show one client, verifiable approval history and no answers', () => {
+test('all eight exercises show one client, verifiable approval history and no answers', () => {
   const script = require.resolve('../skill/packet.cjs');
-  for (const key of ['cedar', 'harbor', 'late', 'wrong', 'none', 'partial', 'mismatch']) {
+  for (const key of ['cedar', 'harbor', 'late', 'wrong', 'none', 'partial', 'mismatch','duplicate']) {
     const output = execFileSync(process.execPath, [script, key], {encoding: 'utf8'});
     const packet = JSON.parse(output.split('Review this synthetic packet now.\n')[1]);
     const e = create();

@@ -18,7 +18,7 @@ If a partner wants to accept a transaction file instead of a statement, ask what
 ## First 90 days
 
 1. **Days 1–30.** Visit every member firm. Inventory approved tools and existing skills before adding anything. Baseline review minutes, follow-up frequency and rework for a completed close at each firm. Choose two willing teams with different systems and a named partner sponsor. Agree on success and stop criteria before seeing pilot results.
-2. **Days 31–60.** Map read-only portal, checklist and ledger data inside the existing platform. Compare suggestions against independent staff decisions without sending messages. Ask one reviewer at each firm to run the seven [training packets](skill/review.md) and teach a backup. Review every disagreement weekly.
+2. **Days 31–60.** Map read-only portal, checklist and ledger data inside the existing platform. Compare suggestions against independent staff decisions without sending messages. Ask one reviewer at each firm to run the eight [training packets](skill/review.md) and teach a backup. Review every disagreement weekly.
 3. **Days 61–90.** Launch a draft-only workflow in both teams’ normal queues after local sign-off. Staff decide whether to use a draft and release messages through their existing channel. Track eligible cases even when the assistant is skipped. Roll back to the manual checklist if a stop condition occurs.
 
 ## The weekly decision
@@ -42,7 +42,7 @@ The public demo has no authenticated users, portal connection, document parser o
 - **Access.** Use the existing identity provider. Enforce firm, engagement and role on the server before retrieval. Test two clients with the same account suffix. Fail closed if a source is stale or incomplete.
 - **Vendor approval.** Check permitted data classes, training use, retention, deletion, subprocessors, access logs and incident terms with IT and the responsible partner. Use the firm's approved environment only.
 - **Release.** Store each draft version, evidence IDs, reviewer identity and decision in a restricted audit trail. Re-read authoritative versions at release. If anything changed, retire the prior approval. Use a durable send key and reconcile uncertain receipts before retrying.
-- **Stop.** Any cross-client exposure, unauthorized release, stale approval or duplicate pauses the workflow. Preserve the evidence, notify the designated owner, return to manual review and replay the failing case before reinstatement.
+- **Stop.** Any cross-client exposure, unauthorized release, use of an expired approval or duplicate pauses the workflow. Preserve the evidence, notify the designated owner, return to manual review and replay the failing case before reinstatement.
 
 ## Add the next firm
 

@@ -64,8 +64,12 @@
   }
   const classify = train(training);
 
-  function statement(period, pages) {
-    return 'Bank-issued statement\nAccount ending 4821\nStatement period: ' + period + '\nPages present: ' + pages;
+  function statement(period, pages, pageNumbers) {
+    const body = 'Bank-issued statement\nAccount ending 4821\nStatement period: ' + period + '\nPages present: ' + pages;
+    if (pageNumbers === undefined) return body;
+    const readable = Array.isArray(pageNumbers) && pageNumbers.length <= 9999 &&
+      Array.from(pageNumbers).every(n => Number.isInteger(n) && n >= 1 && n <= 9999);
+    return body + '\nPage numbers: ' + (readable ? pageNumbers.join(', ') : 'unreadable');
   }
   function record(id, owner, source, name, body) {
     return { id, firm: owner.firm, client: owner.client, source, name, body, version: 1 };
@@ -89,6 +93,37 @@
     return months[index].slice(0, 3) + ' ' + Number(start) + '–' + Number(end) + ', ' + year;
   }
 
+  // A count and the printed numbers are separate observations. A correctly
+  // labeled partial copy can still follow the existing incomplete-file path.
+  function readPageNumbers(line, page) {
+    const parts = line.slice('Page numbers:'.length).split(',').map(part => part.trim());
+    if (parts.length > 9999 || parts.some(part => !/^[1-9]\d{0,3}$/.test(part))) {
+      return { pageNumbers: null, pageIssue: 'The page numbers are unreadable.' };
+    }
+    const pageNumbers = parts.map(Number);
+    if (!page) return { pageNumbers, pageIssue: 'The page count is unreadable.' };
+    const present = +page[1], total = +page[2];
+    const seen = new Set();
+    let pageIssue = null;
+    for (const number of pageNumbers) {
+      if (number > total) pageIssue ||= 'Page ' + number + ' exceeds the stated total of ' + total + '.';
+      else if (seen.has(number)) pageIssue ||= 'Page ' + number + ' is repeated.';
+      else seen.add(number);
+    }
+    if (!pageIssue && pageNumbers.length !== present) {
+      pageIssue = 'Found ' + pageNumbers.length + ' numbered pages. The file claims ' + present + '.';
+    }
+    if (pageIssue && seen.size < total) {
+      let missing = 1;
+      while (seen.has(missing)) missing++;
+      pageIssue += ' Page ' + missing + ' is missing.';
+    }
+    if (!pageIssue && pageNumbers.some((number, i) => i > 0 && number < pageNumbers[i - 1])) {
+      pageIssue = 'The pages are out of order.';
+    }
+    return { pageNumbers, pageIssue };
+  }
+
   // Extraction accepts the sample's structured text format only. Unknown lines,
   // contradictory fields, unreadable text or ambiguous origin stop a release.
   function analyze(doc, owner) {
@@ -103,7 +138,7 @@
       return {
         id: doc.id, version: doc.version, firm: owner.firm, client: owner.client, source: doc.source,
         name: doc.name, kind: 'unknown', signals: [], label: 'Restricted file', redacted: true,
-        account: null, period: null, issuer: null, pages: null, valid: false, hold: true,
+        account: null, period: null, issuer: null, pages: null, pageNumbers: null, pageIssue: null, valid: false, hold: true,
         body: 'File withheld pending a manager’s review.',
         reason: 'The account does not match. Hold the request and verify the file with a manager.'
       };
@@ -112,9 +147,11 @@
     const period = readPeriod(/^(?:Statement|Activity) period: (.+)$/.exec(lines[2])?.[1]);
     const page = /^Pages present: ([1-9]\d{0,3}) of ([1-9]\d{0,3})$/.exec(lines[3]);
     const pages = page ? page[1] + ' of ' + page[2] : null;
+    const numbered = lines[4]?.startsWith('Page numbers:');
+    const { pageNumbers, pageIssue } = numbered ? readPageNumbers(lines[4], page) : { pageNumbers: null, pageIssue: null };
     const issuer = lines[0] === 'Bank-issued statement' ? 'Bank' : null;
     const result = (reason, status) => ({
-      ...doc, kind, signals, redacted: false, label: labels[kind], account, period, pages, issuer, reason,
+      ...doc, kind, signals, redacted: false, label: labels[kind], account, period, pages, pageNumbers, pageIssue, issuer, reason,
       valid: status === 'valid', hold: status === 'hold'
     });
 
@@ -130,9 +167,10 @@
     }
     if (page && +page[1] > +page[2]) return result('Page count conflicts with the stated total. Ask a person to check.', 'hold');
     if (doc.source !== 'Portal' || kind !== 'statement' || !issuer || !account || !period ||
-        !lines[2].startsWith('Statement period: ') || !page || lines.length !== 4) {
+        !lines[2].startsWith('Statement period: ') || !page || lines.length !== (numbered ? 5 : 4)) {
       return result('Unclear or conflicting source. A person must verify the file.', 'hold');
     }
+    if (pageIssue) return result(pageIssue + ' A manager must verify the statement.', 'hold');
     if (period !== target) return result('Covers ' + period + '. November 1–30, 2026 is required.');
     if (page[1] !== page[2]) return result('Incomplete statement. Only ' + pages + ' pages are present.');
     const pagesSeen = page[2] === '1' ? 'The single page is present.' : 'All ' + page[2] + ' pages are present.';
@@ -144,7 +182,7 @@
   // client content are needed. The sandbox has no access to the queue.
   function test(options = {}) {
     const validOptions = options && typeof options === 'object' && !Array.isArray(options);
-    const { month = 'Nov', pages = 3, total = 3, bankIssued = true, match = true } = validOptions ? options : {};
+    const { month = 'Nov', pages = 3, total = 3, bankIssued = true, match = true, pageNumbers } = validOptions ? options : {};
     const index = monthIndex(month);
     const count = n => /^[1-9][0-9]?$/.test(typeof n === 'string' || typeof n === 'number' ? String(n) : '');
     const proper = validOptions && index >= 0 && count(pages) && count(total) &&
@@ -152,7 +190,7 @@
     let body = 'Missing or invalid sample field.';
     if (proper) {
       const end = new Date(Date.UTC(2026, index + 1, 0)).getUTCDate();
-      body = statement(months[index].slice(0, 3) + ' 1–' + end + ', 2026', pages + ' of ' + total);
+      body = statement(months[index].slice(0, 3) + ' 1–' + end + ', 2026', pages + ' of ' + total, pageNumbers);
       if (!bankIssued) body = body.replace('Bank-issued', 'Client-prepared');
       if (!match) body = body.replace(harbor.account, '9614');
     }
@@ -161,7 +199,7 @@
     const fields = {
       account: checked(proper, match),
       period: checked(doc.period, doc.period === target),
-      pages: checked(doc.pages, proper && String(pages) === String(total)),
+      pages: checked(doc.pages, proper && !doc.pageIssue && String(pages) === String(total)),
       issuer: checked(proper && !doc.redacted, doc.issuer === 'Bank')
     };
     return { ...doc, fields, decision: doc.hold ? 'hold' : doc.valid ? 'skip' : 'draft' };
@@ -203,9 +241,15 @@
     return { ...owner, ids, status: 'missing', partialPages: partial?.pages || null, reason: reason || 'No bank statement is on file.' };
   }
 
+  const holdReasons = Object.freeze({
+    contact: 'Confirm whether another team member already asked the client.',
+    source: 'Check whether the statement came through another approved channel.',
+    partner: 'Ask the engagement partner to confirm the request.'
+  });
+
   function create() {
     let rows, stage, minutes, message, audit, checks, draft, approval, receipt, arrival, history, releases;
-    let correction, versions;
+    let correction, versions, holdReason;
     function remember(row) {
       const owner = firms.find(company => company.firm === row.firm);
       versions.set(row.id + ':' + row.version, { ...analyze(row, owner), seen: time() });
@@ -225,6 +269,7 @@
       const revisions = Object.fromEntries(rows.filter(row => ids.includes(row.id)).map(row => [row.id, row.version]));
       audit.push(Object.freeze({
         id: 'A' + (audit.length + 1), time: time(), actor, title, detail,
+        firm: rows.find(row=>ids.includes(row.id))?.firm || harbor.firm,
         ids: Object.freeze([...ids]), versions: Object.freeze(revisions)
       }));
     }
@@ -237,11 +282,12 @@
     function view() {
       return copy({
         stage, time: time(), message, documents: documents(), checks, draft, approval, receipt,
-        evidence: search('Harbor', 'November 2026 bank statement 4821'), audit, arrival, history, correction,
+        holdReason, evidence: search('Harbor', 'November 2026 bank statement 4821'), audit, arrival, history, correction,
         stale: approval?.status === 'active' && approval.revision !== revision()
       });
     }
     function reset() {
+      holdReason = null;
       rows = copy(seed);
       minutes = 9 * 60;
       stage = 'ready';
@@ -281,6 +327,46 @@
       } else stage = check.status === 'hold' ? 'blocked' : 'resolved';
       return view();
     }
+    // A discretionary pause is separate from a file-integrity hold. The
+    // manager can never clear an account conflict by resuming a draft.
+    function pause(reason, role = 'Manager') {
+      const finalWindow = stage === 'arrived' && arrival === 'none' && !correction &&
+        approval?.status === 'active' && approval.revision === revision();
+      if (role !== harbor.reviewer || typeof reason !== 'string' || !Object.hasOwn(holdReasons, reason) ||
+          (!finalWindow && !['review','approved','blocked'].includes(stage)) || checks[1].status !== 'missing' ||
+          !['pending','approved'].includes(draft?.status)) return refuse('This draft cannot be put on hold.');
+      minutes++;
+      holdReason = holdReasons[reason];
+      if (approval?.status === 'active') {
+        approval.status = 'retired';
+        log(role,'Approval withdrawn', 'A manual hold revoked approval for ' + draft.id + '.', [approval.id]);
+      }
+      draft.status = 'held';
+      stage = 'held';
+      log(role, 'Request on hold', holdReason, draft.ids);
+      return view();
+    }
+    function resume(role = 'Manager') {
+      if (role !== harbor.reviewer || stage !== 'held' || draft?.status !== 'held') {
+        return refuse('Only the manager can resume a paused request.');
+      }
+      minutes++;
+      const docs = documents();
+      checks = firms.map(owner => evaluate(owner, docs));
+      const check = checks[1];
+      draft.status = 'retired';
+      history.push(copy(draft));
+      holdReason = arrival = null;
+      if (check.status === 'missing') {
+        draft = newDraft(check);
+        stage = 'review';
+        log(role,'Request reopened', 'The manager confirmed follow-up is still needed. Review ' + draft.id + ' for fresh approval.',check.ids);
+      } else {
+        stage = check.status === 'satisfied' ? 'resolved' : 'blocked';
+        log('Policy', stage === 'resolved' ? 'Reminder suppressed' : 'Human review required', check.reason, check.ids);
+      }
+      return view();
+    }
     function approve(role = 'Manager', draftId = draft?.id) {
       if (role !== harbor.reviewer) return refuse('Only Harbor’s manager can approve this request.');
       if (!['review', 'blocked'].includes(stage) || draft?.status !== 'pending' ||
@@ -305,7 +391,7 @@
       return inspect('H3');
     }
     function arrive(choice) {
-      if (stage !== 'approved' || !['valid', 'wrong', 'none', 'partial', 'mismatch'].includes(choice)) return refuse('Select a valid event after approval.');
+      if (stage !== 'approved' || !['valid', 'wrong', 'none', 'partial', 'duplicate', 'mismatch'].includes(choice)) return refuse('Select a valid event after approval.');
       minutes += 1;
       arrival = choice;
       stage = 'arrived';
@@ -313,29 +399,31 @@
         log('Portal', 'No new files', 'No upload arrived before the final check.');
       } else {
         const body = statement(choice === 'wrong' ? 'Sep 1–30, 2026' : target,
-          choice === 'partial' ? '2 of 3' : '3 of 3');
+          choice === 'partial' ? '2 of 3' : '3 of 3', choice === 'duplicate' ? [1, 2, 2] : undefined);
         const upload = newUpload(choice === 'mismatch' ? body.replace(harbor.account, '9614') : body);
         const detail = upload.redacted ? ' was withheld because the account does not match.' :
+          upload.pageIssue ? ' lists ' + upload.pages + ' pages. ' + upload.pageIssue :
           ' covers ' + upload.period + ' with ' + upload.pages + ' pages.';
         log('Portal', 'New upload', 'Statement.pdf (H3 v' + upload.version + ')' + detail +
           ' Recheck before release.', ['H3']);
       }
       return view();
     }
-    // This path models a manager replacing a quarantined upload after a
-    // policy hold. A correction never grants release authority.
+    // Simulate receipt of a new bank copy. The original version is immutable
+    // and the manager's action never grants release authority.
     function correct(role = 'Manager') {
+      const held = inspect('H3');
       if (role !== harbor.reviewer || stage !== 'blocked' || checks[1].status !== 'hold' ||
-          !inspect('H3')?.redacted || draft?.status !== 'retired') {
-        return refuse('A manager can replace a quarantined upload only after review.');
+          !(held?.redacted || held?.pageIssue) || draft?.status !== 'retired') {
+        return refuse('A manager can supply a new bank copy only after review.');
       }
       minutes += 1;
-      const upload = newUpload(statement(target, '3 of 3'));
+      const upload = newUpload(statement(target, '3 of 3', [1, 2, 3]));
       arrival = 'valid';
       correction = true;
       stage = 'arrived';
-      log('Manager', 'Corrected file', 'The manager replaced the quarantined file with H3 v' +
-        upload.version + '. Verify the replacement before closing this request.', ['H3']);
+      log('Manager', 'Corrected file', 'The manager obtained a fresh bank statement (H3 v' +
+        upload.version + '). Verify the new copy before closing this request.', ['H3']);
       return view();
     }
     function recheck() {
@@ -403,10 +491,10 @@
       return view();
     }
     reset();
-    return Object.freeze({ view, reset, scan, approve, arrive, recheck, search, inspect, replace, test, correct, inspectVersion });
+    return Object.freeze({ view, reset, scan, approve, pause, resume, arrive, recheck, search, inspect, replace, test, correct, inspectVersion });
   }
 
-  const api = Object.freeze({ create, classify });
+  const api = Object.freeze({ create, classify, holdReasons });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CloseEngine = api;
 })(globalThis);

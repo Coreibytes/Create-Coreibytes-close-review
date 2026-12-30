@@ -1,0 +1,150 @@
+/* The overview and the review desk use the same rules, with independent state. */
+.bar{gap:clamp(20px,3vw,48px)}
+.bar nav{gap:clamp(14px,2vw,29px)}
+.bar>a, .bar nav a {white-space:nowrap}
+.flowTitle,.flowName,.flowActions,.flowLead,.sourcePath,.sourcePath li,.flowFlag,.flowTrace small{display:flex;align-items:center}
+.flowTitle,.flowLead{justify-content:space-between;gap:15px}
+.flowTitle {margin:26px 0 17px}
+.flowTitle .eyebrow {color:#386451;margin-bottom:7px}
+.flowTitle h1 {font-size:clamp(32px,3.2vw,48px)}
+.flowCopy,.pauseDraft {border-radius:10px;color:var(--jade);border:1px solid #aac5bb;padding:10px 15px;font-size:14px;font-weight:600;flex:none;background:white;min-height:42px}
+.flowCopy:hover,.pauseDraft:hover {background:#ebf8f1;border-color:#0b6751}
+.caseURL{width:100%;margin-top:15px;padding:12px}
+.sourcePath{padding:0;margin:0 0 21px;list-style:none;color:#386058;gap:15px;font-size:14px;font-weight:550}
+.sourcePath li{gap:15px}
+.sourcePath li:first-child {gap:8px}
+.sourcePath .ico{color:#428975}
+.flowPair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.flowCard{background:#fff;border-radius:18px;display:grid;gap:12px;padding:20px 23px;justify-content:stretch;border:1px solid var(--line);box-shadow:var(--shadow);grid-template-rows:auto 1fr auto}
+.flowCard:hover{border-color:#08755c;box-shadow:0 4px 16px #10473113}
+.flowName{gap:12px;line-height:1.35}
+.flowName .ico {margin-left:auto;color:var(--jade);border:1px solid #dce9e3;width:32px;height:32px;padding:6px;border-radius:50%}
+.flowName small,.flowLead span:first-child,.flowTrace small{display:block;color:#416861;font-weight:650;letter-spacing:1.2px;font-size:11px;text-transform:uppercase}
+.flowName strong{font-size:16px;letter-spacing:-.35px}
+.flowCard h2,.simFlow h2 {font-size:clamp(21px,1.8vw,26px);letter-spacing:-.8px}
+.flowCard p,.simFlow p {font-size:15px;line-height:1.42}
+.flowCard p{margin-top:4px;color:var(--soft)}
+.flowFlag {gap:9px;color:#096149;font-size:14px;font-weight:600;border-top:1px solid #e1eae4;padding-top:12px}
+.flowFlag.pending{color:#8b4c00}
+.simFlow{margin:16px 0;background:radial-gradient(ellipse at top right,#144b48,transparent 68%),#092835;border-radius:18px;padding:21px 24px;color:#fffcf2}
+.flowLead span:first-child{color:var(--mint)}
+.flowLead span+span{color:#c3dcd9;font-size:13px}
+.simFlow h2{margin:5px 0 15px}
+.flowPicks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.flowPicks a{border-radius:9px;border:1px solid #ffffff45;padding:8px 17px;color:#ebf7f4;font-weight:580;font-size:14px;min-height:39px}
+.flowPicks a:hover{background:#1c504c}
+.flowPicks a[aria-current]{color:#06372f;background:#a8edd2;border-color:#a8edd2}
+.flowTrace{display:grid;grid-template-columns:.85fr 1fr 1.14fr;gap:30px;align-items:stretch;padding-top:16px;border-top:1px solid #ffffff31}
+.flowTrace>div{position:relative}
+.flowTrace>div+div{padding-left:22px;border-left:1px solid #ffffff31}
+.flowTrace small {color:#badad6;display:flex;gap:6px;min-height:20px;margin-bottom:3px}
+.flowResult small{color:var(--mint)}
+.flowResult.warn small{color:#ffce89}
+.flowTrace p{color:#f2f9f7;max-width:36ch}
+.flowActions{gap:20px;justify-content:space-between}
+.flowActions .primary{width:auto;padding-inline:26px;min-height:47px;font-size:15px}
+.flowPilot,.outcomeLinks button{font-size:14px;min-height:40px;font-weight:630;color:var(--jade)}
+.flowPilot:hover,.outcomeLinks button:hover {text-decoration:underline;text-underline-offset:4px}
+body[data-page=workflow] footer>span{visibility:hidden}
+.pauseDraft {min-height:52px;font-size:15px;padding:10px 19px;border-radius:12px}
+.demoNote{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;color:var(--soft);font-size:12px}
+.demoNote .ico{height:14px;width:14px}
+.afterApproval,.outcomeLinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:12px}
+.afterApproval span{font-size:13px;color:var(--soft)}
+.afterApproval .pauseDraft{min-height:36px;font-size:13px;padding:6px 13px;border-radius:9px}
+.outcomeLinks button{min-height:32px;font-size:13px}
+.choices button:first-child{grid-column:auto}
+.choices button:first-child>.ico:last-child{display:none}
+.choices button{min-height:62px}
+.choices button>.ico:last-child{display:none}
+.choices button:focus-visible{outline-offset:1px}
+.labresult pre{overflow-wrap:anywhere}
+.projection{border:1px solid #ccdcd5;background:#fff;border-radius:15px;overflow:hidden;margin-top:16px}
+.projection>summary{background:#edf7f1;color:#075c50;font-size:16px;font-weight:700;cursor:pointer;padding:17px 22px}
+.projection>summary span{margin-left:10px;font-weight:400;color:#324d4f}
+.projection>summary:hover{background:#e1f3e9}
+.projection>summary:focus-visible{outline-offset:-4px}
+.projection .plan{border:none;box-shadow:none}
+@media(max-width:1000px){
+ .bar nav .ico{display:none}
+ .bar nav,.bar .tools{gap:13px}
+ .sourcePath{gap:10px;font-size:13px}
+ .sourcePath li{gap:8px}
+}
+@media(max-width:930px){
+ .flowTitle h1{font-size:32px}
+ .flowCopy{font-size:13px;padding:9px 12px}
+ .sourcePath {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px}
+ .flowCard{padding:18px}
+ .flowPicks a{padding:8px 10px;font-size:13px}
+ .flowTrace {gap:12px}
+ .flowTrace>div+div{padding-left:15px}
+ .flowTrace small{letter-spacing:.8px}
+ .bar{gap:14px}
+ .flowActions{gap:10px}
+ .brand svg{width:30px}
+}
+@media(max-width:740px){
+ .bar{gap:0}
+ .bar nav{gap:7px}
+ .bar nav a{font-size:13px}
+ .flowTitle{margin:18px 0 14px;align-items:flex-start;flex-wrap:wrap;gap:7px}
+ .flowTitle .eyebrow{font-size:10px}
+ .sourcePath {grid-template-columns:1fr;gap:4px;line-height:1.3;font-size:13px;margin-bottom:15px}
+ .sourcePath li:not(:first-child) .ico {transform:rotate(90deg);height:15px}
+ .flowPair{grid-template-columns:1fr;gap:10px}
+ .flowName .firm-logo{width:30px;height:30px}
+ .flowName small{font-size:10px}
+ .flowName strong{font-size:14px}
+ .flowCard,.simFlow{padding:15px 17px;border-radius:15px}
+ .flowCard{gap:8px}
+ .flowCard h2{font-size:20px}
+ .flowCard p,.flowTrace p{font-size:14px}
+ .flowFlag{padding-top:8px;font-size:13px}
+ .flowCopy{order:1;background:transparent;border:0;padding:0;min-height:30px}
+ .flowCopy .ico{width:15px;height:15px}
+ .simFlow{margin:12px 0}
+ .flowLead{display:block}
+ .flowLead span:first-child{font-size:10px}
+ .flowLead span+span{font-size:12px}
+ .simFlow h2{font-size:21px;margin-top:9px}
+ .flowTrace{grid-template-columns:1fr}
+ .flowTrace p{max-width:none}
+ .flowTrace>div+div{border:0;padding:0}
+ .flowPicks{gap:6px}
+ .flowPicks a{flex:1 1 38%;font-size:13px;min-height:42px;padding:6px}
+ .flowActions{flex-direction:column;gap:6px}
+ .flowActions .primary{width:100%;padding:11px}
+ body[data-page=workflow] footer>span{display:none}
+ .pauseDraft{padding:9px 12px;font-size:14px;min-height:48px}
+ .next{gap:9px}
+ .projection>summary{padding:15px 17px}
+ .projection>summary span{display:block;font-size:14px;margin:5px 0 0}
+ .fields [data-field=pages]{flex:1 0 39%}
+ .fields fieldset:nth-child(2)>div{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+ .bar nav a{font-size:12px;letter-spacing:-.3px}
+ .bar nav,.bar .tools{gap:6px}
+ .pauseDraft .ico{display:none}
+ .choices button{padding:9px 7px}
+ .afterApproval{gap:6px}
+ .afterApproval span{font-size:11px}
+}
+.meta time{white-space:nowrap}
+[data-stage=arrived] .next:has(.pauseDraft) .primary{font-size:14px}
+.packetLink{color:#bbf0db;font-size:14px;margin-top:14px;text-align:left;justify-content:flex-start}
+.packetLink:hover{text-decoration:underline}
+#packet{width:100%;height:min(32vh,340px);display:block;font:13px/1.45 ui-monospace,monospace;resize:vertical;border:1px solid #b0c7bc;background:#f3f7f5;border-radius:10px;margin:18px 0;padding:12px}
+@media(max-width:460px){
+ [data-stage=arrived] .next:has(.pauseDraft){flex-direction:column;align-items:stretch}
+}
+@media(min-width:931px) and (max-height:800px){
+ .flowTitle{margin:18px 0 12px}
+ .sourcePath{margin-bottom:15px}
+ .flowCard{padding:16px 20px;gap:10px}
+ .simFlow{margin:13px 0;padding:17px 22px}
+ .flowPicks{margin-bottom:13px}
+ .flowTrace{padding-top:12px}
+}
+@media(min-width:931px) and (max-width:1050px){.sourcePath,.sourcePath li{gap:8px;font-size:13px}}
