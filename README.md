@@ -2,9 +2,9 @@
 
 A manager approves a request for a missing bank statement. One minute later, the client uploads a file. **Should the reminder still go out?**
 
-[**Download the one-file demo**](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Pilot plan](#pilot-the-workflow-at-two-firms) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
+[**Try Close Review**](https://coreibytes.github.io/Create-Coreibytes-close-review/) · [Offline download](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Pilot plan](#pilot-the-workflow-at-two-firms) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
 
-Open the downloaded HTML file in a browser. It works offline, uses fictional records and never sends a message.
+Try the review in your browser or open the downloaded HTML file offline. All records are fictional. No messages are sent.
 
 ![Close Review shows one complete statement, a misleading filename at a second firm and the request awaiting a manager](preview/review.jpg)
 
