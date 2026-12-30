@@ -2,7 +2,7 @@
 
 Halcyon disputes **$42,750** and asks for reminders to stop. Another **$6,100** is overdue on the same account. Should the second reminder go out?
 
-[Open the invoice replay](https://coreibytes.github.io/Create-Coreibytes-close-review/invoice/site/) · [Close review project](https://github.com/Coreibytes/Create-Coreibytes-close-review) · [Design notes](docs/DESIGN.md) · [Evaluation results](evals/report.md)
+[Replay source](site/index.html) · [Close review project](https://github.com/Coreibytes/Create-Coreibytes-close-review) · [Design notes](docs/DESIGN.md) · [Evaluation results](evals/report.md)
 
 The baseline queues both reminders. The revised rules escalate the dispute to an accounts receivable manager and hold the other invoice. The account-wide pause is an explicit policy choice. A manager can release it after checking the latest correspondence.
 

@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#082633">
+  <title>Close Review · Habib Ferdous</title>
+  <meta name="description" content="Review sample bank statement requests across two accounting firms, then see what happens when a new file arrives before release.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23082633'/%3E%3Cpath d='M6 7h15M6 13h8M6 19l7 6L26 10' fill='none' stroke='%239eeacb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>:root {
+  --navy:#082633; --ink:#102f3a; --soft:#50676c; --muted:#50696e;
+  --jade:#07664f; --mint:#a7e5cc; --paper:#f5f5ef; --line:#dbe3df;
+  --shadow:0 3px 6px #102f3a05,0 10px 26px #152b3505;
+  color:var(--ink); background:var(--paper); font:16px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  font-synthesis:none; -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,p,h1,h2,h3,dl,dd {margin:0}
+[hidden] {display:none!important}
+button,a,input {font:inherit; color:inherit; -webkit-tap-highlight-color:transparent}
+button,a {cursor:pointer; background:transparent; border:0; padding:0; text-decoration:none; display:inline-flex; align-items:center; gap:8px; justify-content:center; transition:background .17s,color .17s,box-shadow .17s,border-color .17s}
+button:focus-visible,a:focus-visible,input:focus-visible,.skip:focus {outline:3px solid #ce790e;outline-offset:3px}
+.ico {height:18px; width:18px; vertical-align:middle; flex:none}
+.sr,.skip:not(:focus) {position:absolute; height:1px; width:1px; overflow:hidden;clip-path:inset(50%); white-space:nowrap}
+.skip:focus{background:white; padding:10px; position:absolute; inset:10px auto auto 10px; z-index:3}
+.wrap {width:min(1120px,90%);margin:auto}
+header {background:var(--navy);color:#fffcf2}
+.bar {display:flex;align-items:center; height:81px; gap:54px; border-bottom:1px solid #ffffff22}
+.brand {font-size:21px; letter-spacing:-.75px; font-weight:640; line-height:1.1; gap:12px}
+.brand svg {height:38px; color:var(--mint)}
+.brand small {font-size:12px; display:block; font-weight:400; letter-spacing:0; color:#bbcfce; margin-top:4px}
+nav,.tools {display:flex; gap:27px;align-items:center}
+nav {height:100%}
+nav a,.tools button {height:100%; color:#c4d4d5; font-size:14px;font-weight:500}
+nav a {position:relative}
+nav a[aria-current] {color:white}
+nav a[aria-current]::after {position:absolute; content:'';inset:auto 0 -1px; height:3px;background:var(--mint)}
+nav a[aria-current] .ico,nav a:hover,.tools button:hover{color:var(--mint)}
+.tools {margin-left:auto; height:100%}
+.hero {height:202px; display:flex; align-items:center; position:relative;padding-bottom:45px}
+.hero div {position:relative; z-index:1}
+.eyebrow,.context,.kicker,.firm-name {font-size:11.5px; font-weight:650; letter-spacing:1.45px; line-height:1.4; text-transform:uppercase; display:flex; gap:9px; align-items:center}
+.eyebrow {color:#c2ded8;margin:1px 0 12px}
+.eyebrow i {height:3px;width:3px;background:var(--mint); border-radius:50%;margin:0 5px}
+.eyebrow .ico{width:15px; height:15px; margin-right:-4px}
+.eyebrow time{letter-spacing:1px;font-variant-numeric:tabular-nums}
+h1 {font:normal clamp(34px,4.45vw,58px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.044em}
+h1 em {color:var(--mint)}
+.illustration {width:31%; height:auto; position:absolute; right:-1%;top:0}
+main.wrap {position:relative; margin-top:-46px;outline:none}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+.firm,.task,.plan {border:1px solid var(--line); box-shadow:var(--shadow); background:#fff; border-radius:18px}
+.firm {padding:26px;display:flex; flex-direction:column}
+.firm-head {display:flex; align-items:center; gap:14px}
+.firm-logo {width:48px;height:48px;flex:none}
+.firm-name {font-size:11px; color:var(--soft); margin-bottom:2px}
+h2 {font-size:23px; line-height:1.2; letter-spacing:-.75px; font-weight:630}
+.status {display:inline-flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:-.1px; font-weight:600; border-radius:40px; background:#fef0d4; color:#8b500a; padding:6px 11px;margin-left:auto; white-space:nowrap}
+.status.ok {background:#e4f5ed;color:#13604b}
+.status .ico {width:16px;height:16px}
+.reason,.copy p,.plan p {font-size:16px;color:#425b62; line-height:1.55;letter-spacing:-.12px}
+.reason {margin:19px 0 22px}
+.sources {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
+.source {justify-content:flex-start;gap:10px;text-align:left; min-width:0; border:1px solid #d9e2dd; background:#fafbf9; border-radius:10px;padding:11px 12px}
+.source:hover,.source:focus-visible {background:#f3faf6;border-color:#67a694; box-shadow:0 2px 6px #26786314}
+.thumb {width:31px; flex:none; filter:drop-shadow(0 2px 1px #1940510d)}
+.source > span {min-width:0;line-height:1.4}
+.source strong,.source small {display:block; white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source strong {font-size:14px; letter-spacing:-.25px;font-weight:620}
+.source small {font-size:12px; color:var(--muted);margin-top:3px}
+.source small b {margin:0 1px}
+.source .ico {margin-left:auto;color:#647f7c; height:16px; width:16px}
+.sources.three {grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+.three .source {padding:11px 8px;gap:6px}
+.three .source .ico {display:none}
+.three .thumb {width:23px}
+.three .source strong {font-size:13px}
+.three .source small {font-size:11.5px}
+.task {margin-top:20px;overflow:hidden}
+.task-header {display:flex;align-items:center;justify-content:space-between; border-bottom:1px solid var(--line); padding:0 26px; min-height:54px}
+.context {color:#376059; letter-spacing:1.2px}
+.context span {color:#98afaa;margin:0 2px}
+.replay, footer button,.branches button,.text-btn {font-size:13px; font-weight:600; color:var(--jade);min-height:40px}
+.replay .ico,footer .ico {width:16px;height:16px}
+.replay:hover,footer button:hover,.branches button:hover,.text-btn:hover{text-decoration:underline;text-underline-offset:4px}
+.task-grid {display:grid;grid-template-columns:1fr minmax(347px,36%);align-items:center;padding:24px 26px 26px;gap:6%}
+.copy p{font-size:17px;line-height:1.55;margin-top:10px;max-width:54ch}
+.copy h2 {font-size:22px}
+.next {padding-left:30px;border-left:1px solid var(--line)}
+.step {display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px}
+.step span,.next small,.branches {font-size:12.5px;font-weight:400;color:var(--soft)}
+.next small,.branches {display:flex;align-items:center;justify-content:center; text-align:center;min-height:20px;gap:12px}
+.branches button {min-height:24px}
+.primary {background:var(--jade);color:#fff; width:100%;min-height:50px;padding:10px; font-size:16px; letter-spacing:-.2px;font-weight:600; gap:14px; border-radius:10px; margin:10px 0 9px; box-shadow:0 2px 3px #052f2510}
+.primary:hover {background:#055542;box-shadow:0 4px 9px #10473126}
+.primary:active {transform:translateY(1px)}
+.primary .ico {width:20px;height:20px}
+.finished {background:#f3fcf6;border-color:#add7bf}
+footer {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;padding:18px 2px 25px}
+footer > span {display:flex;align-items:center;gap:9px}
+footer b{font-weight:500; color:#8ba39b}
+body:has(dialog[open]) {overflow:hidden}
+dialog {color:var(--ink); border:0; padding:0; margin:0 0 0 auto; height:100%; max-height:100dvh; width:min(500px,100%);max-width:100%; box-shadow:-10px 0 64px #00181725}
+dialog::backdrop {background:#031e28a0}
+.dialog-head {display:flex; align-items:center; justify-content:space-between;gap:10px; background:var(--navy); color:#fff; padding:25px 28px; position:sticky; top:0; z-index:1}
+.kicker {color:var(--mint); margin-bottom:7px}
+.dialog-head button {width:42px; height:42px; border:1px solid #ffffff57; border-radius:50%}
+.dialog-head button:hover {background:#ffffff24}
+.dialog-head .ico {height:22px; width:22px}
+.dialog-body {padding:26px 28px;overflow-wrap:anywhere}
+.dialog-body p,.dialog-body dl {color:#425b62; font-size:15px; line-height:1.55}
+.dialog-body p.fine,.dialog-body .text-btn {font-size:13px; color:var(--jade);margin-top:20px}
+h3 {font-size:17px; font-weight:650; letter-spacing:-.35px; line-height:1.3;margin-bottom:5px}
+.dialog-body h3:not(:first-child) {margin-top:22px}
+.sheet {background:linear-gradient(165deg,#fff,#f8f9f6);border:1px solid var(--line); border-radius:10px; padding:18px 20px; box-shadow:0 4px 0 -2px white, 0 5px 0 -2px var(--line),0 14px 25px -15px #153d3530}
+.sheet>div {display:flex;align-items:center; gap:9px;font-size:14px;color:var(--soft);font-weight:600;border-bottom:1px dashed #baccbf;padding-bottom:12px;margin-bottom:14px}
+.sheet>div span:last-child {margin-left:auto;font-size:12px}
+.sheet b {margin:0 3px}
+pre {margin:0; font:14px/1.9 ui-monospace,'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.dialog-body dl {margin-top:18px; font-size:14px;line-height:1.4}
+dl div {display:flex;gap:18px;justify-content:space-between;padding:10px 0;border-block-start:1px solid var(--line)}
+dt {flex-shrink:0}
+dd {text-align:right;color:var(--ink);font-weight:550}
+.related {display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:7px;margin-top:12px}
+.timeline {list-style:none; margin:0 0 0 6px; padding:0}
+.timeline li {border-left:1px solid #adcec4; padding:0 0 18px 24px; position:relative}
+.timeline li:last-child {border:0}
+.timeline li::before {content:'';position:absolute;left:-7px;top:6px; width:9px;height:9px;border-radius:50%;border:2px solid white;background:#5e9f8b;box-shadow:0 0 0 1px #5e9f8b}
+.timeline li:last-child::before {background:var(--jade);box-shadow:0 0 0 1px var(--jade)}
+.timeline small {font-size:12.5px;color:var(--muted)}
+.timeline li h3:not(:first-child) {margin:3px 0}
+.timeline li p {font-size:14px}
+.tags {display:flex; gap:7px; margin-top:8px}
+.tags button,.tags span {background:#edf5f0;color:var(--jade);border-radius:5px;padding:5px 9px;font-size:12px;font-weight:600;gap:4px}
+.tags span {color:var(--muted);background:#f4f4f1}
+.tags button:hover {background:#d4ece0}
+.tags .ico {height:12px;width:12px}
+.test {padding:20px; border-radius:12px;background:#eff7f3;margin-top:20px; font-size:14px}
+.test label {display:block;font-size:15px;font-weight:600}
+.test select {width:100%;font-size:16px;color:var(--ink);background:white; border:1px solid #9dbab2; border-radius:6px; padding:10px; margin:10px 0}
+.test pre {color:var(--soft);font-size:13px;margin-bottom:14px}
+.test p {font-size:14px;margin-top:4px}
+.model-grid {display:grid;grid-template-columns:1.65fr 1fr; gap:28px; padding:24px 26px}
+.assumptions {padding-block:4px}
+.assumptions p {font-size:15px; margin-top:5px}
+.sliders {display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:22px}
+.slider {display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px;color:#3c565e}
+output {color:var(--jade);font-weight:650}
+input[type=range] {grid-column:1/-1;width:100%;cursor:pointer;accent-color:var(--jade);margin:0}
+.outcomes {background:#e9f6f0; color:#134d42; padding:20px 22px; border-radius:13px}
+.outcomes .kicker,.rollout .kicker {color:var(--jade)}
+.amount {font:normal 46px/1.05 Georgia,'Times New Roman',serif; letter-spacing:-1px}
+#caption {font-size:14px;margin:2px 0 11px}
+.outcomes dl {font-size:13px}
+.outcomes dl div {padding:4px 0;border-color:#c2ded3}
+.outcomes p {font-size:12px;line-height:1.45;margin-top:10px}
+.rollout {display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0 18px}
+.rollout article {padding:0 26px}
+.rollout article+article {border-left:1px solid #cdd9d4}
+.rollout p,.plan-note {font-size:14px;color:var(--soft);line-height:1.55}
+.plan-note {text-align:center;font-size:12px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
+@media (min-width:981px) and (max-height:800px) {
+  .bar{height:68px}
+  .hero{height:173px}
+  .illustration{width:285px}
+  .firm{padding:22px}
+  .reason{margin:15px 0 18px}
+  .task-grid{padding-block:20px}
+  .task-header{min-height:48px}
+  footer{padding:10px 2px}
+  .model-grid{padding-block:16px}
+  .rollout{margin-top:18px}
+}
+@media (max-width:1100px) {
+  .wrap{width:94%}
+  .bar{gap:35px}
+  .hero{height:180px}
+  .illustration{max-width:296px}
+  .pair{gap:14px}
+  .firm{padding:20px}
+  .sources{gap:7px}
+  .source{gap:7px;padding-inline:9px}
+  .thumb{width:25px}
+  .task{margin-top:15px}
+  .task-grid{gap:3%;padding:22px}
+  .copy p,.reason{font-size:15.5px}
+  .rollout article{padding-inline:18px}
+}
+@media (min-width:741px) and (max-width:960px) {
+  .bar{gap:23px;height:70px}
+  nav,.tools{gap:18px}
+  .brand{font-size:18px;gap:9px}
+  .firm{padding:16px}
+  .firm-head{gap:9px}
+  .firm-logo{width:38px;height:38px}
+  h2{font-size:19px}
+  .status{font-size:11px;padding:5px 8px;gap:4px}
+  .status .ico{height:13px;width:13px}
+  .reason{font-size:15px;margin:15px 0}
+  .firm .source .ico{display:none}
+  .source{padding-inline:7px}
+  .source strong{font-size:13px}
+  .firm .three{grid-template-columns:1fr 1fr}
+  .three .source:first-child{grid-column:1/-1}
+  .three .source:first-child span{display:flex;align-items:center;gap:15px}
+  .task-grid{grid-template-columns:1fr 295px}
+  .next{padding-left:18px}
+  .model-grid{gap:18px;padding:18px;grid-template-columns:1.25fr 1fr}
+  .sliders{gap:22px 16px}
+  .slider{font-size:13px;align-content:end;grid-template-columns:auto}
+  .outcomes{padding:18px}
+  .rollout article{padding-inline:12px}
+}
+@media (max-width:740px) {
+  .wrap{width:min(94%,610px)}
+  .bar{display:grid;height:auto;grid-template-columns:1fr auto;gap:0;border-bottom:0}
+  .brand{font-size:18px;line-height:1.1;justify-self:start; height:63px;gap:8px}
+  .brand svg{height:31px}
+  .brand small{font-size:11px;margin-top:2px}
+  .tools{gap:16px}
+  nav{grid-row:2;grid-column:1/-1;gap:22px;height:40px;border-block:1px solid #ffffff20}
+  nav a,.tools button{font-size:13px;gap:6px}
+  .bar .ico{width:16px;height:16px}
+  .hero{height:149px;padding:0 4px 30px}
+  .illustration{display:none}
+  .eyebrow{font-size:10px;letter-spacing:1.05px;margin:0 0 8px;gap:7px}
+  h1{font-size:clamp(33px,7.9vw,39px);max-width:15em;line-height:1.03}
+  main.wrap{margin-top:-29px}
+  .firm,.task,.plan{border-radius:14px}
+  .pair,.model-grid,.task-grid,.rollout{grid-template-columns:minmax(0,1fr);gap:11px}
+  .firm{padding:15px}
+  .firm-head{gap:10px}
+  .firm-logo{width:38px;height:38px}
+  .firm-name{font-size:10px;margin-bottom:1px}
+  h2,.copy h2{font-size:19px;letter-spacing:-.45px}
+  .status{font-size:11px;gap:4px;padding:5px 9px}
+  .status .ico{width:14px;height:14px}
+  .reason,.copy p{font-size:14.5px;margin:11px 0 13px;line-height:1.42}
+  .source{padding:8px;gap:6px}
+  .source strong{font-size:13px}
+  .source small{font-size:11.5px;margin-top:1px}
+  .source .ico{height:14px;width:14px}
+  .three .source{padding:7px;gap:5px}
+  .task{margin-top:11px}
+  .task-grid{padding:16px;gap:0}
+  .task-header{padding:0 15px;min-height:44px}
+  .context{font-size:10px;letter-spacing:.85px;gap:6px}
+  .copy p{margin:8px 0 14px}
+  .next{padding:13px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .primary{font-size:15px;min-height:46px;margin:8px 0 6px;gap:8px}
+  .branches button{min-height:36px;padding-inline:10px}
+  footer{font-size:12px;flex-direction:column;gap:0}
+  footer > span{gap:6px}
+  .dialog-head,.dialog-body{padding:20px}
+  .dialog-body p,.dialog-body dl{font-size:14px}
+  pre{font-size:13px}
+  .model-grid{padding:16px;gap:19px}
+  .assumptions p{font-size:14px}
+  .sliders{gap:16px}
+  .slider{font-size:13px;align-content:end}
+  .outcomes{padding:17px}
+  .rollout{padding:0 8px;gap:16px;margin:20px 0}
+  .rollout article{padding:0}
+  .rollout article+article{padding:16px 0 0;border:0;border-top:1px solid var(--line)}
+}
+@media (max-width:520px) {
+  h1{max-width:11em}
+  .firm .three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .three .source:first-child{grid-column:1/-1}
+  .three .source:first-child span{display:flex;align-items:center;gap:14px}
+  .sliders{grid-template-columns:1fr;gap:15px;margin-top:16px}
+  .slider{font-size:14px;gap:6px}
+  .slider input{height:22px}
+}
+@media (max-width:430px){
+  .source .ico{display:none}
+  .status{padding:5px 7px}
+  .status .ico{display:none}
+}
+@media (max-width:370px) {
+  .tools{gap:10px}
+  .tools .ico,.firm .thumb{display:none}
+  .firm{padding:12px}
+  .firm-head{gap:7px}
+  .firm-logo{height:32px;width:32px}
+  .firm h2{font-size:16px}
+  .status{font-size:10.5px;padding:4px 6px}
+  .task-grid,.task-header{padding-inline:12px}
+  .primary{font-size:14px}
+  .context{font-size:9.4px;letter-spacing:.75px}
+  .dialog-head,.dialog-body{padding:15px}
+  .sheet{padding:14px}
+  .three .source:first-child span{gap:7px}
+  .source .ico{display:block}
+  .three .source .ico{display:none}
+  footer>span{font-size:11px;gap:5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tags {flex-wrap:wrap}
+.tags>* {white-space:nowrap}
+@media (max-width:520px){
+  .hero{height:132px}
+  .brand{height:58px}
+  h1{font-size:clamp(29px,7.95vw,35px); max-width:7.65em}
+  .hero .illustration {display:block;top:32px;width:34%;right:-1%}
+  .reason{margin:9px 0 10px}
+  .firm{padding-block:13px}
+  .task-grid{padding-block:13px}
+  .copy p{margin:6px 0 10px}
+  .next{padding-top:9px}
+}
+@media (max-width:359px) {
+  .hero .illustration{display:none}
+  h1{max-width:100%}
+}
+</style>
+  
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to review</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#review" aria-label="Close Review by Habib Ferdous">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h23M4 15h13M4 23l10 10 21-22"/>
+        </svg>
+        <span>Close Review <small>by Habib Ferdous</small></span>
+      </a>
+      <nav aria-label="Workspace">
+        <a href="#review" aria-current="page"><span data-icon="split"></span>Review queue</a>
+        <a href="#pilot"><span data-icon="chart"></span>Pilot plan</a>
+      </nav>
+      <div class="tools">
+        <button data-action="history"><span data-icon="history"></span>History</button>
+        <button data-action="policy"><span data-icon="shield"></span>Policy</button>
+      </div>
+    </div>
+    <div class="wrap hero">
+      <div>
+        <p id="eyebrow" class="eyebrow">Month-end close &nbsp; / &nbsp; November 2026</p>
+        <h1 id="headline">Which client needs a <em>reminder?</em></h1>
+      </div>
+      <svg class="illustration" viewBox="0 0 380 168" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#9ce6cc" opacity=".28"/></pattern>
+          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v4" stroke="#88d8ba" stroke-width="1"/></pattern>
+          <linearGradient id="folder" x2="0.95" y2="0.35"><stop stop-color="#60b49d"/><stop offset="1" stop-color="#237d75"/></linearGradient>
+        </defs>
+        <rect x="0" y="34" width="380" height="116" fill="url(#grid)"/>
+        <g stroke="#65ab9b" stroke-width=".9">
+          <path d="M40 136H238M72 143h251M111 150h142" opacity=".62"/>
+          <path d="M40 97h55m-36-8h68m-98-8h44m222-18h53m-33 8h21M109 44h70m-54-9h67"/>
+          <path d="M207 139l-52-78q-3-6 2-6h33l13 10h91l43 74z" fill="#16545b"/>
+        </g>
+        <g transform="rotate(10 251 102)">
+          <rect x="212" y="25" width="82" height="96" rx="3" fill="#164753" stroke="#78c9b1"/>
+          <path d="M224 44h52M224 51h35M224 58h38M224 65h52" stroke="#78c9b1" stroke-width="2"/>
+        </g>
+        <g transform="rotate(-8 208 80)">
+          <rect x="152" y="21" width="95" height="117" rx="3" fill="#f5f2e8" stroke="#082633" stroke-width="3"/>
+          <path d="M165 37h29" stroke="#082633" stroke-width="4"/>
+          <path d="M165 49h69M165 56h55M165 63h69M165 70h69M165 77h37M165 84h69" stroke="#72ada0" stroke-width="2"/>
+          <path d="M224 32v11m5-15v15m5-8v8" stroke="#19776a" stroke-width="3"/>
+        </g>
+        <path d="M291 139H134l-26-61q-3-7 4-7h39l13 10h99q6 0 8 5l20 53z" fill="url(#folder)" stroke="#94e3cb" stroke-width="1.4"/>
+        <path d="M134 136l-25-62h40l13 11h96l20 51z" fill="url(#hatch)" opacity=".48"/>
+        <path d="M139 92h29" stroke="#acead5" stroke-width="3"/>
+        <g stroke="#082633" stroke-linecap="round">
+          <path d="M291 102l40 36" stroke-width="17"/>
+          <path d="M291 102l40 36" stroke="#f6c77e" stroke-width="11"/>
+          <circle cx="266" cy="77" r="39" stroke-width="3" fill="#f8d194"/>
+          <circle cx="266" cy="77" r="31" stroke-width="2.5" fill="#103c46"/>
+          <path d="M251 77l10 10 20-21" stroke="#a4efd3" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <g fill="#f6cc8d"><path d="M91 36q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M331 90q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/></g>
+      </svg>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <noscript>This interactive review requires JavaScript. Enable it and reload the page to begin.</noscript>
+    <section id="queue" aria-label="Statement review"></section>
+    <section id="plan" hidden aria-label="Pilot plan"></section>
+  </main>
+  <footer class="wrap">
+    <span><span data-icon="lock"></span> Local model <b>•</b> Fictional records <b>•</b> No emails sent</span>
+    <button data-action="model">How the model works <span data-icon="arrow"></span></button>
+  </footer>
+  <div id="announce" class="sr" role="status"></div>
+  <dialog aria-labelledby="dialog-heading" id="drawer"></dialog>
+<script>
+// Synthetic November 2026 close. All records, reviewers and receipts live in memory.
+// One interactive queue (Harbor), plus an independent Cedar policy evaluation.
+(function (root) {
+  'use strict';
+
+  const firms = [
+    { firm: 'Cedar', client: 'Aster Studio', reviewer: 'Bookkeeper', account: '4821' },
+    { firm: 'Harbor', client: 'Oak Market', reviewer: 'Manager', account: '4821' }
+  ];
+  const harbor = firms[1];
+  const target = 'Nov 1–30, 2026';
+  const copy = data => JSON.parse(JSON.stringify(data));
+  const tokens = text => String(text).toLowerCase().match(/[a-z]+|\d+/g) || [];
+  const labels = { statement: 'Bank statement', export: 'Transaction export', checklist: 'Checklist', unknown: 'Unreadable' };
+
+  // Tiny, inspectable multinomial Naive Bayes model. Only body text goes into
+  // inference. These are examples for a demo, not a calibrated financial model.
+  const training = {
+    statement: [
+      'Bank issued monthly account statement. Pages present.',
+      'Statement period. Bank account ending. Page of total pages.',
+      'Business bank statement. Opening balance. Closing balance.',
+      'Monthly statement issued by bank. Statement period. Pages of statement.'
+    ],
+    export: [
+      'Transaction export CSV. Date,Description,Amount.',
+      'Ledger feed. Transactions by account. CSV download.',
+      'Activity period. Date amount description debit credit.',
+      'Export of transactions. CSV activity report. Transaction date.'
+    ],
+    checklist: [
+      'Close checklist. Statement outstanding.',
+      'Outstanding item. Follow up on missing documents.',
+      'Checklist task. Collect missing bank statement.',
+      'Missing statement. Outstanding task. Awaiting upload.'
+    ]
+  };
+  function train(corpus) {
+    const vocabulary = new Set();
+    const classes = Object.entries(corpus).map(([kind, samples]) => {
+      const words = samples.flatMap(tokens);
+      const counts = new Map();
+      for (const word of words) {
+        vocabulary.add(word);
+        counts.set(word, (counts.get(word) || 0) + 1);
+      }
+      return { kind, counts, total: words.length };
+    });
+    return body => {
+      const words = tokens(body).filter(word => vocabulary.has(word));
+      const ranked = classes.map(({ kind, counts, total }) => ({
+        kind, counts,
+        score: words.reduce((score, word) =>
+          score + Math.log(((counts.get(word) || 0) + 1) / (total + vocabulary.size)), 0)
+      })).sort((a, b) => b.score - a.score);
+      const best = ranked[0];
+      const signals = [...new Set(words.filter(word => best.counts.has(word)))];
+      const uncertain = signals.length < 2 || best.score - ranked[1].score < 0.5;
+      return { kind: uncertain ? 'unknown' : best.kind, signals };
+    };
+  }
+  const classify = train(training);
+
+  function statement(period, pages) {
+    return 'Bank-issued statement\nAccount ending 4821\nStatement period: ' + period + '\nPages present: ' + pages;
+  }
+  function record(id, owner, source, name, body) {
+    return { id, firm: owner.firm, client: owner.client, source, name, body, version: 1 };
+  }
+  const seed = [
+    record('C1', firms[0], 'Checklist', 'Close checklist', 'November statement outstanding.'),
+    record('C2', firms[0], 'Portal', 'Scan_08.pdf', statement(target, '4 of 4')),
+    record('H1', harbor, 'Portal', 'November.pdf', statement('Oct 1–31, 2026', '3 of 3')),
+    record('H2', harbor, 'Ledger', 'Transactions.csv',
+      'Transaction export (CSV)\nAccount ending 4821\nActivity period: Nov 1–30, 2026\nDate,Description,Amount')
+  ];
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  function readPeriod(value) {
+    const match = /^([a-z]+) (\d{1,2})[-–](\d{1,2}), (\d{4})$/i.exec(value);
+    if (!match) return null;
+    const [, month, start, end, year] = match;
+    const index = months.findIndex(name => [name, name.slice(0, 3)].includes(month));
+    if (index < 0 || +start < 1 || +start > +end || +end > new Date(Date.UTC(+year, index + 1, 0)).getUTCDate()) return null;
+    return months[index].slice(0, 3) + ' ' + Number(start) + '–' + Number(end) + ', ' + year;
+  }
+
+  // Extraction accepts the sample's structured text format only. Unknown lines,
+  // contradictory fields, unreadable text or ambiguous origin stop a release.
+  function analyze(doc, owner) {
+    const { kind, signals } = classify(doc.body);
+    const lines = doc.body.trim().split(/\r?\n/).map(line => line.trim());
+    const account = /^Account ending (\d{4})$/.exec(lines[1])?.[1] || null;
+    const period = readPeriod(/^(?:Statement|Activity) period: (.+)$/.exec(lines[2])?.[1]);
+    const page = /^Pages present: ([1-9]\d{0,3}) of ([1-9]\d{0,3})$/.exec(lines[3]);
+    const pages = page ? page[1] + ' of ' + page[2] : null;
+    const issuer = lines[0] === 'Bank-issued statement' ? 'Bank' : null;
+    const result = (reason, status) => ({
+      ...doc, kind, signals, label: labels[kind], account, period, pages, issuer, reason,
+      valid: status === 'valid', hold: status === 'hold'
+    });
+
+    if (doc.source === 'Checklist') return result('A checklist entry cannot verify receipt.');
+    if (account && account !== owner.account) return result('Account ending conflicts with the client record.', 'hold');
+    if (doc.source === 'Ledger' && kind === 'export' && account && period &&
+        lines.length === 4 && lines[0] === 'Transaction export (CSV)' &&
+        lines[2].startsWith('Activity period: ') && lines[3] === 'Date,Description,Amount') {
+      return result('A transaction export cannot replace a bank statement.');
+    }
+    if (doc.source !== 'Portal' || kind !== 'statement' || !issuer || !account || !period ||
+        !lines[2].startsWith('Statement period: ') || !page || +page[1] > +page[2] || lines.length !== 4) {
+      return result('Unclear or conflicting source. A person must verify the file.', 'hold');
+    }
+    if (period !== target) return result('Covers ' + period + '. November 1–30, 2026 is required.');
+    if (page[1] !== page[2]) return result('Incomplete statement. Only ' + pages + ' pages are present.');
+    return result('Bank-issued statement covers all of November. All ' + page[2] + ' pages are present.', 'valid');
+  }
+
+  // Always scope before scoring. Ranking helps a reviewer find evidence, but
+  // policy checks read every in-scope document, including low-ranked conflicts.
+  function scoped(rows, owner) {
+    return rows.filter(row => row.firm === owner.firm && row.client === owner.client);
+  }
+  function rank(rows, query) {
+    const terms = text => new Set(tokens(text).map(word => word === 'november' ? 'nov' : word));
+    const wanted = [...terms(query)];
+    const corpus = rows.map(row => terms(row.body));
+    const weights = wanted.map(word => 1 + Math.log((1 + rows.length) / (1 + corpus.filter(words => words.has(word)).length)));
+    return rows.map((row, i) => ({
+      ...row, score: wanted.reduce((sum, word, j) => sum + (corpus[i].has(word) ? weights[j] : 0), 0)
+    })).filter(row => !wanted.length || row.score > 0).sort((a, b) => b.score - a.score);
+  }
+
+  function evaluate(owner, rows) {
+    const documents = scoped(rows, owner);
+    const ids = documents.map(doc => doc.id);
+    const conflict = documents.find(doc => doc.hold);
+    const valid = documents.find(doc => doc.valid);
+    const checklist = documents.find(doc => doc.source === 'Checklist');
+    if (conflict) return { ...owner, ids, status: 'hold', reason: conflict.id + ' · ' + conflict.reason };
+    if (valid) return {
+      ...owner, ids, status: 'satisfied',
+      reason: valid.id + ' verifies the complete November statement.' +
+        (checklist ? ' It takes priority over ' + checklist.id + '.' : ' No request needed.')
+    };
+    const reason = documents.filter(doc => doc.source !== 'Checklist').map(doc => {
+      if (doc.kind === 'export') return doc.id + ' is a transaction export.';
+      if (doc.period !== target) return doc.id + ' covers ' + doc.period + '.';
+      return doc.id + ' is incomplete (' + doc.pages + ' pages).';
+    }).join(' ');
+    return { ...owner, ids, status: 'missing', reason: reason || 'No bank statement is on file.' };
+  }
+
+  function create() {
+    let rows, stage, minutes, message, audit, checks, draft, approval, receipt, arrival, history, releases;
+    function time() {
+      const hour = Math.floor(minutes / 60) % 24;
+      return (hour % 12 || 12) + ':' + String(minutes % 60).padStart(2, '0') + (hour < 12 ? ' AM' : ' PM');
+    }
+    const documents = () => firms.flatMap(owner => scoped(rows, owner).map(doc => analyze(doc, owner)));
+    const revision = () => JSON.stringify(scoped(rows, harbor).map(row => [row.id, row.version]));
+    function log(actor, title, detail, ids = []) {
+      message = detail;
+      audit.push(Object.freeze({ id: 'A' + (audit.length + 1), time: time(), actor, title, detail, ids: Object.freeze([...ids]) }));
+    }
+    function search(firm, query = '') {
+      const owner = firms.find(candidate => candidate.firm === firm);
+      if (!owner || typeof query !== 'string') return [];
+      const local = scoped(rows, owner).map(doc => analyze(doc, owner));
+      return copy(rank(local, query));
+    }
+    function view() {
+      return copy({
+        stage, time: time(), message, documents: documents(), checks, draft, approval, receipt,
+        evidence: search('Harbor', 'November 2026 bank statement 4821'), audit, arrival, history
+      });
+    }
+    function reset() {
+      rows = copy(seed);
+      minutes = 9 * 60;
+      stage = 'ready';
+      audit = [];
+      history = [];
+      releases = new Map();
+      draft = approval = receipt = arrival = null;
+      checks = firms.map(owner => ({ ...owner, status: 'pending', reason: 'Ready to check.', ids: [] }));
+      message = 'Four source records ready.';
+      return view();
+    }
+    function refuse(detail) {
+      log('Policy', 'Action blocked', detail);
+      return view();
+    }
+    function newDraft(check) {
+      return {
+        id: 'D' + (history.length + 1), firm: check.firm, client: check.client, ids: check.ids,
+        body: 'Could you please upload ' + check.client + '’s complete November 2026 operating account statement to the portal? Thank you.',
+        status: 'pending', revision: revision()
+      };
+    }
+    function scan() {
+      if (stage !== 'ready') return view();
+      const docs = documents();
+      checks = firms.map(owner => evaluate(owner, docs));
+      for (const check of checks) log('Policy', check.firm + ' · ' + check.status, check.reason, check.ids);
+      const check = checks[1];
+      if (check.status === 'missing') {
+        draft = newDraft(check);
+        stage = 'review';
+        log('Assistant', 'Draft prepared', 'Harbor’s manager must review this request.', check.ids);
+      } else stage = check.status === 'hold' ? 'blocked' : 'resolved';
+      return view();
+    }
+    function approve(role = 'Manager', draftId = draft?.id) {
+      if (role !== harbor.reviewer) return refuse('Only Harbor’s manager can approve this request.');
+      if (!['review', 'blocked'].includes(stage) || draft?.status !== 'pending' ||
+          draft.id !== draftId || draft.revision !== revision()) return refuse('No current draft is available for approval.');
+      minutes += 5;
+      const id = history.length ? 'H0.' + (history.length + 1) : 'H0';
+      approval = { id, role, time: time(), draftId: draft.id, revision: revision(), status: 'active' };
+      draft.status = 'approved';
+      stage = 'approved';
+      arrival = null;
+      log(role, 'Approval recorded', draft.id + ' approved. A final evidence check is still required.', [id, ...draft.ids]);
+      return view();
+    }
+    function arrive(choice) {
+      if (stage !== 'approved' || !['valid', 'wrong', 'none'].includes(choice)) return refuse('Select a valid event after approval.');
+      minutes += 1;
+      arrival = choice;
+      stage = 'arrived';
+      if (choice === 'none') {
+        log('Portal', 'No new files', 'No upload arrived before the final check.');
+      } else {
+        const body = statement(choice === 'valid' ? target : 'Sep 1–30, 2026', '3 of 3');
+        const old = rows.find(doc => doc.id === 'H3');
+        if (old) { old.body = body; old.version++; }
+        else rows.push(record('H3', harbor, 'Portal', 'Statement.pdf', body));
+        const upload = inspect('H3');
+        log('Portal', 'New upload', 'Harbor received Statement.pdf (H3 v' + upload.version +
+          ') covering ' + upload.period + '. Recheck before release.', ['H3']);
+      }
+      return view();
+    }
+    function recheck() {
+      const key = [harbor.firm, harbor.client, harbor.account, target].join('|');
+      if (releases.has(key)) {
+        log('Policy', 'Duplicate suppressed', 'This request already has a simulated receipt. No second release.', [releases.get(key).id]);
+        return view();
+      }
+      if (stage !== 'arrived' || approval?.status !== 'active' || approval.draftId !== draft?.id ||
+          approval.role !== harbor.reviewer || draft.status !== 'approved') return refuse('No approved request is queued for a final check.');
+      minutes += 1;
+      const docs = documents();
+      checks = firms.map(owner => evaluate(owner, docs));
+      const check = checks[1];
+      const ids = ['H4', approval.id, ...check.ids];
+      if (approval.revision !== revision() || draft.revision !== revision() || check.status !== 'missing') {
+        approval.status = 'retired';
+        draft.status = 'retired';
+        history.push(copy(draft));
+        log('Policy', 'Draft and approval retired', 'Harbor’s evidence changed. ' + draft.id + ' and ' + approval.id + ' can no longer be used.', ids);
+        if (check.status === 'satisfied') {
+          stage = 'resolved';
+          log('Policy', 'Reminder suppressed', 'The November statement is on file. A bookkeeper still needs to reconcile the account.', ids);
+        } else if (check.status === 'hold') {
+          stage = 'blocked';
+          log('Policy', 'Human review required', check.reason, ids);
+        } else {
+          stage = 'blocked';
+          draft = newDraft(check);
+          log('Assistant', 'Fresh approval required', 'November is still missing. A manager must review the new draft ' + draft.id + '.', ids);
+        }
+        return view();
+      }
+      receipt = Object.freeze({ id: 'SIM-001', time: time(), firm: harbor.firm, client: harbor.client, simulated: true, draftId: draft.id, approvalId: approval.id });
+      releases.set(key, receipt);
+      approval.status = 'used';
+      draft.status = 'sent';
+      stage = 'sent';
+      log('Simulator', 'Simulated release', 'The evidence is unchanged. One simulated receipt recorded. Nothing was sent.', ids);
+      return view();
+    }
+    function inspect(id, body) {
+      const doc = rows.find(row => row.id === id);
+      if (!doc || (body !== undefined && typeof body !== 'string')) return null;
+      return analyze({ ...doc, body: body ?? doc.body }, firms.find(owner => owner.firm === doc.firm));
+    }
+    // Optional test inputs. No mutation of identity, ownership or trusted source.
+    function replace(id, body) {
+      const row = rows.find(item => item.id === id);
+      if (!row || typeof body !== 'string' || !['ready', 'approved', 'arrived'].includes(stage)) {
+        return refuse('Edit a known sample before a scan or during the final review window.');
+      }
+      if (row.body !== body) {
+        row.version++;
+        row.body = body;
+        log(row.source, 'Sample revised', 'Source ' + id + ' now has revision ' + row.version + '.', [id]);
+      }
+      return view();
+    }
+    reset();
+    return Object.freeze({ view, reset, scan, approve, arrive, recheck, search, inspect, replace });
+  }
+
+  const api = Object.freeze({ create, classify });
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CloseEngine = api;
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const paths = {
+    split:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 9h3m6 0h3M6 13h3m6 0h3"/>',
+    chart:'<path d="M4 19v-5m7 5V9m7 10V4M2 20h20"/>',
+    history:'<path d="M3 5v5h5M3 10a9 9 0 1 1 2 8m7-11v5l3 2"/>',
+    replay:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
+    shield:'<path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-4"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    check:'<path d="m5 12 4.5 4.5L19 7"/>',
+    done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    up:'<path d="M6 18 18 6M7 6h11v11"/>',
+    mail:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    upload:'<path d="M3 15v5h18v-5M12 3v12M6 9l6-6 6 6"/>',
+    close:'<path d="m5 5 14 14M5 19 19 5"/>',
+    user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/>',
+    run:'<path d="M5 5v14m5-14 10 7-10 7z"/>',
+    file:'<path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/>'
+  };
+  const icon = name => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
+  document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML=icon(el.dataset.icon));
+  const engine = window.CloseEngine.create();
+  let state = engine.scan();
+  let pilot = false;
+  const revisions = new Map();
+  const drawer = $('#drawer');
+  const logo = (cedar) => `<svg class="firm-logo" aria-hidden="true" viewBox="0 0 46 46" fill="none">
+    <rect width="46" height="46" rx="12" fill="${cedar?'#e0f3ea':'#e5eef5'}"/>
+    ${cedar ? '<path d="M23 6 12 22h5l-7 9h26l-7-9h5L23 6Z" fill="#196a57"/><path d="M23 15 13 28h5l-6 7h22l-6-7h5z" fill="#489f7c"/><path d="M23 16v21m-5-14 5 4 5-4m-10 7 5 4 5-4" stroke="#11574b" stroke-width="1.7"/>' :
+      '<path d="M10 29q4-4 9 0t9 0 9 0M10 34q4-4 9 0t9 0 9 0" stroke="#376a8b" stroke-width="2.3"/><path d="M21 8v17H9zm3 3v14h12z" fill="#214763"/><path d="M24 13v12h8z" fill="#4c95af"/>'}
+    </svg>`;
+  function thumb(doc) {
+    const clr = doc.kind === 'statement' ? '#c26742' : doc.kind === 'export' ? '#32804f' : '#42768b';
+    let detail = '<path d="M7 14h17M7 18h12M7 22h17M7 26h17M7 30h11" stroke="#98afa9" stroke-width="1.2"/>';
+    if (doc.kind === 'export') detail = '<path d="M7 13h18v17H7zM7 19h18M7 25h18M13 13v17M19 13v17" stroke="#74ab91" stroke-width=".9"/>';
+    if (doc.kind === 'checklist') detail = '<path d="M7 13h4v4H7zM7 21h4v4H7zM14 15h10M14 23h8M7 30h16" stroke="#7692a1" stroke-width="1.1"/>';
+    return `<svg class="thumb" viewBox="0 0 32 40" aria-hidden="true" fill="none"><path d="M3 2h18l8 8v28H3z" stroke="#bfd0ca" fill="white"/><path d="M21 2v8h8" fill="#e1e8e7" stroke="#bfd0ca"/><path d="M7 8h10" stroke="${clr}" stroke-width="3"/>${detail}</svg>`;
+  }
+  const byId = id => state.documents.find(d => d.id===id);
+  function source(doc) {
+    const desc = doc.period ? doc.period.split(',')[0] : 'Open item';
+    const name = doc.kind === 'checklist' ? 'Checklist' : doc.kind === 'export' ? 'Ledger CSV' : doc.name;
+    return `<button class="source" data-doc="${doc.id}" aria-label="View ${doc.id}, ${esc(name)}, ${esc(desc)}">${thumb(doc)}
+      <span><strong>${esc(name)}</strong><small>${doc.id} <b>·</b> ${esc(desc)}</small></span>${icon('up')}</button>`;
+  }
+  function card(row) {
+    const cedar = row.firm==='Cedar';
+    const good = row.status==='satisfied';
+    const {stage} = state;
+    const docs = state.documents.filter(d=>d.firm===row.firm).slice().reverse();
+    let label = good ? 'No reminder' : 'Needs review';
+    let reason = cedar ? 'The checklist says missing. The scan contains all four pages of the November statement.' :
+      'November.pdf covers October. The CSV can’t replace a November statement.';
+    if (!cedar) {
+      if (stage==='approved') label='Approved · On hold';
+      if (stage==='arrived') {
+        label=state.arrival==='none'?'Ready to recheck':'Recheck needed';
+        reason = state.arrival==='none'?'No new file has arrived. Check the portal once more before the simulated release.':'A new portal file arrived after approval. Check its contents before releasing the reminder.';
+      }
+      if (stage==='resolved') reason='The new portal file contains the full November statement. Oak Market has already provided it.';
+      if (stage==='sent') {label='Simulated release'; reason='The recheck found no November statement. The manager’s approved request passed the release check.';}
+      if (state.history.length && ['blocked','approved'].includes(stage)) reason='The new file covers September. The November statement is still missing.';
+      if (stage==='blocked') {label='Review again'; reason='The new file covers September. The old draft and approval expired. November is still missing.';}
+      if (row.status==='hold') label='On hold';
+    }
+    return `<article class="firm">
+      <div class="firm-head">${logo(cedar)}<div><div class="firm-name">${row.firm}</div><h2>${row.client}</h2></div>
+      <span class="status ${good?'ok':''}">${icon(good?'done':'clock')}${label}</span></div>
+      <p class="reason">${reason}</p>
+      <div class="sources ${docs.length>2?'three':''}">${docs.map(source).join('')}</div>
+      </article>`;
+  }
+  function action() {
+    const {stage, draft, arrival} = state;
+    const complete = stage==='resolved' || stage==='sent';
+    const fresh = stage==='blocked';
+    const step = ['review','blocked'].includes(stage)?1:stage==='approved'?2:3;
+    let heading = 'Portal draft for Oak Market', text=draft?.body, next='Manager review', act='approve', cta='Approve draft', note='Simulation only. Nothing gets sent.', side='', sym='arrow';
+    if (fresh) {heading='New draft for Oak Market'; next='Fresh approval required'; note='Only Harbor’s manager can approve this draft.';}
+    if (stage==='approved') {
+      heading='Manager approved the draft';
+      text='Simulate a client upload before release. The queue will pause for a final check of the portal.';
+      next='Simulate a portal update'; act='valid'; cta='Upload November statement'; sym='upload';
+      side='<div class="branches"><button data-action="wrong">Wrong month</button><span>·</span><button data-action="none">No upload</button></div>';
+      note='';
+    }
+    if (stage==='arrived') {
+      heading=arrival==='none'?'No new upload':'New statement in Harbor’s portal';
+      text=arrival==='none'?'The approved draft is waiting. Recheck the evidence to simulate release if the request is still valid.':'The manager approved a draft before this file arrived. Recheck the account, dates and page count to see whether the request still applies.';
+      next='Final check';act='recheck';cta=arrival==='none'?'Recheck & simulate release':'Recheck before release';note='No real message can leave this demo.';
+    }
+    if (complete) {
+      heading=stage==='resolved'?'Reminder stopped':'Release simulated';
+      text=stage==='resolved'?'Harbor’s old draft and approval were retired. A bookkeeper still needs to reconcile the account.':'The evidence stayed the same and approval was valid. The release was simulated. A bookkeeper still needs the statement to reconcile.';
+      next='Review complete';act='history';cta='See review history';note='Nothing was sent.';sym='history';
+    }
+    return `<section class="task ${complete?'finished':''}" aria-label="Harbor review">
+      <div class="task-header"><div class="context">${icon(complete?'done':step===1?'mail':step===2?'upload':'shield')} Harbor <span>/</span> ${complete?'Outcome':step===1?'Unsent draft':step===2?'Approved draft':'Pre-send check'}</div>
+      <button class="replay" data-action="replay">${icon('replay')}Replay</button></div>
+      <div class="task-grid">
+        <div class="copy"><h2>${heading}</h2><p>${esc(text)}</p></div>
+        <div class="next">
+          <div class="step"><strong>${next}</strong><span>${complete?icon('done'):`Step ${step} of 3`}</span></div>
+          <button class="primary" id="primary" data-action="${act}">${cta} ${icon(sym)}</button>
+          ${side || `<small>${note}</small>`}
+        </div>
+      </div></section>`;
+  }
+  function render() {
+    $('#queue').innerHTML = `<div class="pair">${state.checks.map(card).join('')}</div>${action()}`;
+    hero();
+  }
+  function hero() {
+    $('#eyebrow').innerHTML = pilot?'90-day pilot &nbsp; / &nbsp; Two firms':`November 2026 close <i></i> ${icon('clock')} <time>${esc(state.time)}</time>`;
+    $('#headline').innerHTML = pilot?'Is the pilot worth <em>expanding?</em>':'Which client needs a <em>reminder?</em>';
+  }
+  function openDialog(title, label, content) {
+    drawer.innerHTML=`<div class="dialog-head"><div><p class="kicker">${esc(label)}</p><h2 id="dialog-heading">${esc(title)}</h2></div>
+      <button autofocus data-action="close" aria-label="Close details">${icon('close')}</button></div><div class="dialog-body">${content}</div>`;
+    if (!drawer.open) drawer.showModal();
+    drawer.scrollTop=0;
+    drawer.querySelector('[data-action="close"]').focus();
+  }
+  function evidence(doc) {
+    const seen = doc.seen || (doc.id==='H3'?revisions.get(doc.version)?.seen:null) || '9:00 AM';
+    const paper = `<div class="sheet ${doc.kind}"><div>${thumb(doc)}<span>${esc(doc.source)} <b>·</b> ${seen}</span><span>${doc.id} · v${doc.version}</span></div>
+      <pre>${esc(doc.body)}</pre></div>`;
+    const other = state.documents.filter(d => d.firm===doc.firm && d.id!==doc.id);
+    openDialog(doc.name,doc.firm+' / '+doc.client,paper+
+      `<h3>${doc.valid?'Statement verified':'Why this record falls short'}</h3><p>${esc(doc.reason)}</p>
+      <dl><div><dt>Local classification</dt><dd>${esc(doc.label)}</dd></div>
+      <div><dt>Matched terms</dt><dd>${esc(doc.signals.join(', ') || 'None')}</dd></div>
+      <div><dt>Required period</dt><dd>Nov 1–30, 2026</dd></div>
+      <div><dt>Client account</dt><dd>•••• 4821</dd></div>
+      <div><dt>Reviewer</dt><dd>${state.checks.find(c=>c.firm===doc.firm).reviewer}</dd></div></dl>
+      <h3>Other ${doc.firm} records</h3><div class="related">${other.map(source).join('')}</div>`);
+  }
+  function history() {
+    let upload=0;
+    function historyTag(id, row) {
+      if (id==='H3' && row.actor==='Portal') upload++;
+      const v=id==='H3'?upload:null;
+      return byId(id)?`<button data-doc="${id}" data-version="${v||''}">${id}${v?' v'+v:''}${icon('up')}</button>`:`<span>${esc(id)}</span>`;
+    }
+    const rows=state.audit.map(row=>`<li><small>${row.time} &nbsp;·&nbsp; ${esc(row.actor)}</small>
+      <h3>${esc(row.title)}</h3><p>${esc(row.detail)}</p>
+      <div class="tags">${row.ids.map(id=>historyTag(id,row)).join('')}</div></li>`).join('');
+    openDialog('Review history','Current simulation',`<ol class="timeline">${rows}</ol>
+      ${state.receipt?`<p>Simulated receipt ${esc(state.receipt.id)} · ${state.receipt.time}</p>`:''}
+      <p class="fine">Replay clears the history for this run. No client messages are sent.</p>`);
+  }
+  function policy() {
+    openDialog('Statement policy','November 2026 close',`
+      <h3>Keep each firm separate</h3><p>Both accounts end in 4821. Only use records belonging to the same firm and client.</p>
+      <h3>Read the document</h3><p>Verify the issuer, account, full November 1–30 period and every page. A filename, checklist entry or transaction export cannot establish receipt. Conflicting or unreadable records require a person.</p>
+      <h3>Route each missing statement</h3><p>Prepare a short portal request without account numbers. Suppress it if the complete statement is on file.</p>
+      <dl><div><dt>Cedar · Aster Studio</dt><dd>Bookkeeper</dd></div><div><dt>Harbor · Oak Market</dt><dd>Manager</dd></div></dl>
+      <h3>Recheck before release</h3><p>Retire the draft and its approval if the underlying records changed. A new request needs fresh approval. Every reconciliation stays with a bookkeeper.</p>
+      <button class="text-btn" data-action="model">How the model works ${icon('arrow')}</button>`);
+  }
+  function model() {
+    openDialog('How the model works','Runs in this browser',`
+      <h3>Classify the contents</h3><p>A small Naive Bayes classifier trains locally on 12 fictional text samples. It scores words in each record to identify a statement, export or checklist. The filename stays out of that calculation.</p>
+      <h3>Check the facts</h3><p>Rules check the structured text, isolate each firm’s records and decide whether a draft is allowed. The message uses a fixed template. The reviewer and portal are simulated.</p>
+      <div class="test"><label for="sample">Try another sample for November.pdf</label>
+        <select id="sample">
+          <option value="original">October statement</option><option value="full">November statement</option>
+          <option value="short">Missing one page</option><option value="conflict">Different account</option>
+          <option value="unreadable">Unreadable scan</option></select><div id="result" role="status"></div>
+      </div>
+      <p class="fine">This test leaves the queue unchanged. The demo reads fictional text extracts only. It has no file upload, live integration or delivery service.</p>`);
+    $('#sample').onchange=sample;
+    sample();
+  }
+  function sample() {
+    const original = byId('H1').body;
+    const full = original.replace('Oct 1–31','Nov 1–30');
+    const d = engine.inspect('H1',{original,full,short:full.replace('3 of 3','2 of 3'),conflict:full.replace('4821','2233'),unreadable:'### ___ ***'}[$('#sample').value]);
+    $('#result').innerHTML=`<pre>${esc(d.body)}</pre><strong>${esc(d.label)} · ${d.hold?'Human review':d.valid?'Accepted':'Insufficient'}</strong><p>${esc(d.reason)}</p>`;
+  }
+  const sliders = [
+    ['cases','Eligible reviews per month',200,10,1000,10],
+    ['adoption','Share using the workflow',75,0,100,5,'%'],
+    ['manual','Manual review',10,1,30,1,' min'],
+    ['assisted','Assisted review + rework',4,1,30,1,' min'],
+    ['rate','Loaded labor per hour',60,10,200,5,'$'],
+    ['cost','Monthly operating cost',300,0,3000,50,'$']
+  ];
+  const dollars = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Number.isInteger(n)?0:2});
+  function plan() {
+    $('#plan').innerHTML=`<div class="plan">
+      <div class="task-header"><div class="context">${icon('chart')} One workflow <span>/</span> Two firms </div><button class="replay" data-action="defaults">${icon('replay')}Reset</button></div>
+      <div class="model-grid">
+        <div class="assumptions"><h2>Statement review pilot</h2><p>Adjust the assumptions for Cedar and Harbor combined.</p>
+          <div class="sliders">${sliders.map(([key,label,value,min,max,step])=>`<div class="slider">
+            <label for="${key}">${label}</label><output for="${key}" id="v-${key}"></output>
+            <input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${value}">
+          </div>`).join('')}</div>
+        </div>
+        <div class="outcomes"><div class="kicker">Illustrative monthly impact</div>
+          <div class="amount" id="net" aria-live="polite"></div><div id="caption">Capacity value after operating cost</div>
+          <dl><div><dt>Avg. assisted reviews</dt><dd id="count"></dd></div><div><dt>Net hours freed</dt><dd id="hours"></dd></div>
+          <div><dt>Labor value</dt><dd id="value"></dd></div></dl>
+          <p>Hours equal assisted reviews × minutes saved ÷ 60. This estimate excludes setup costs. Cash savings depend on how the team uses the time.</p>
+        </div>
+      </div></div>
+      <div class="rollout">
+        <article><div class="kicker">Days 1–30</div><h3>Visit every firm</h3><p>Watch a close with each team. Record baseline review time and errors. Agree on one shared statement policy and a reviewer at each pilot firm.</p></article>
+        <article><div class="kicker">Days 31–60</div><h3>Run two pilots</h3><p>Test alongside manual reviews. Meet weekly with both leads to compare actual adoption, minutes including rework, missed requests and false reminders.</p></article>
+        <article><div class="kicker">Days 61–90</div><h3>Decide whether to expand</h3><p>Require 75% adoption, positive net value and 98% agreement with human reviews at each firm. Halt on any cross-firm exposure or unauthorized release.</p></article>
+      </div>
+      <p class="plan-note">Proposed thresholds for the pilot. These are fictional inputs and targets, with no measured results yet.</p>`;
+    $('#plan').querySelectorAll('input').forEach(input=>input.oninput=calculate);
+    calculate();
+  }
+  function calculate() {
+    const [cases,adoption,manual,assisted,rate,cost] = sliders.map(([key,,,,,,unit])=>{
+      const elem=$('#'+key), val=Number(elem.value), formatted=unit==='$'?dollars(val):val+(unit||'');
+      $('#v-'+key).textContent=formatted;
+      elem.setAttribute('aria-valuetext',formatted);
+      return val;
+    });
+    const count=cases*adoption/100,hours=count*(manual-assisted)/60;
+    $('#net').textContent=dollars(hours*rate-cost);
+    $('#count').textContent=count.toLocaleString('en-US');
+    $('#hours').textContent=hours.toLocaleString('en-US',{maximumFractionDigits:2});
+    $('#value').textContent=dollars(hours*rate);
+  }
+  function route() {
+    if (location.hash==='#main') return;
+    pilot = location.hash==='#pilot';
+    $('#queue').hidden=pilot;
+    $('#plan').hidden=!pilot;
+    document.querySelectorAll('nav a').forEach(a=>a.hash===(pilot?'#pilot':'#review')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+    hero();
+    if (pilot&&!$('#plan').children.length) plan();
+    window.scrollTo(0,0);
+  }
+  function advance(act) {
+    if (act==='replay') {revisions.clear();engine.reset();state=engine.scan();}
+    else if (act==='approve') state=engine.approve();
+    else if (act==='recheck') state=engine.recheck();
+    else {
+      state=engine.arrive(act);
+      if (act!=='none') {
+        const upload=byId('H3');
+        revisions.set(upload.version,{...upload,seen:state.time});
+      }
+    }
+    render();
+    $('#announce').textContent=state.time+' '+state.message+' '+$('.copy h2').textContent;
+    if (act==='replay') {window.scrollTo(0,0);$('#main').focus({preventScroll:true});return;}
+    $('#primary').focus({preventScroll:true});
+    const task=$('.task');
+    if (task.getBoundingClientRect().bottom>window.innerHeight-10) task.scrollIntoView({block:'center'});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.doc) return evidence(revisions.get(Number(b.dataset.version)) || byId(b.dataset.doc));
+    const act=b.dataset.action;
+    if (act==='close') drawer.close();
+    if (act==='history') history();
+    if (act==='policy') policy();
+    if (act==='model') model();
+    if (act==='defaults') plan();
+    if (['approve','valid','wrong','none','recheck','replay'].includes(act)) advance(act);
+  });
+  drawer.addEventListener('click',e=>{
+    if (e.target===drawer && (e.clientX<drawer.getBoundingClientRect().left || e.clientY<drawer.getBoundingClientRect().top || e.clientY>drawer.getBoundingClientRect().bottom)) drawer.close();
+  });
+  window.addEventListener('hashchange',route);
+  render();
+  route();
+})();
+
+</script>
+</body>
+</html>

@@ -2,11 +2,15 @@
 
 A manager approves a request for a missing bank statement. One minute later, the client uploads a file. **Should the reminder still go out?**
 
-Two fictional accounting firms have clients with accounts ending in 4821. Each firm must decide using only its own evidence.
+[**Download the one-file demo**](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Pilot plan](#pilot-the-workflow-at-two-firms) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
+
+Open the downloaded HTML file in a browser. It works offline, uses fictional records and never sends a message.
+
+![Close Review shows one complete statement, a misleading filename at a second firm and the request awaiting a manager](preview/review.jpg)
 
 ## Try it in three clicks
 
-Open [index.html](index.html) locally in a browser. No setup or API key required.
+Two fictional accounting firms have clients with accounts ending in 4821. Each firm must decide using only its own evidence.
 
 Cedar’s checklist is stale. Aster Studio supplied all four November pages. At Harbor, Oak Market’s `November.pdf` covers October. A November transaction export cannot replace the bank statement.
 
@@ -34,6 +38,8 @@ Inspect the evidence in **History**. Choose **Replay** to change the second step
 
 In **Pilot plan**, 150 assisted reviews at six minutes saved per review free 15 hours. At $60 an hour less $300 in costs, that represents **$600 in monthly capacity value**. This example excludes setup costs. Cash savings depend on how firms use that time.
 
+These are proposed targets. Compare each firm against its own baseline. Before adding a firm, map its portal, ledger and checklist to the same evidence fields. Rehearse a wrong upload with the local reviewer and confirm they can stop the queue. Use their corrections to improve the shared instructions.
+
 ## Onboard reviewers in an existing AI tool
 
 Run the tests and generate a single-client exercise from the repository root with Node.js 22+.
@@ -51,4 +57,18 @@ A local Naive Bayes classifier learns document types from 12 fictional examples.
 
 Both firms’ samples share one browser. Roles and uploads are simulated. History lives in memory. Nothing is sent. Before using client data, enforce firm and client access on the server, authenticate reviewers and verify versions against the portal. Keep release authority outside the model.
 
-The separate [invoice replay](invoice/site/index.html) and [Python implementation guide](invoice/README.md) cover payment changes, disputes and crash recovery.
+## Try a second workflow
+
+The [invoice replay](invoice/README.md) applies the same question to collections. If a payment or dispute arrives after approval, should the reminder go out? The Python engine also tests recovery after a provider accepts a message but the worker crashes.
+
+## Run locally
+
+Open `index.html` for the review queue or `invoice/site/index.html` for the invoice replay. Neither requires a server. After editing the root HTML, CSS or scripts, refresh the offline build and verify it.
+
+```sh
+node scripts/pack.cjs
+node scripts/pack.cjs --check
+node --test tests/engine.test.cjs
+```
+
+Built by [Habib Ferdous](https://www.linkedin.com/in/habibferdous/) with synthetic records.
