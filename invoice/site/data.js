@@ -155,7 +155,7 @@ window.DEMO={
      },
      {
       "amount_ok": false,
-      "date_ok": true,
+      "date_ok": false,
       "expected": "send",
       "expected_hold_until": null,
       "expected_kind": "extension_offer",

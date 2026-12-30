@@ -10,9 +10,9 @@ This independent portfolio project by Habib Ferdous uses synthetic records, scri
 
 ## Try the three failure cases
 
-1. **An unrelated customer disputes an invoice.** Open **Run it**, run the overnight pass and switch to **Manager**. Approve all three drafts. In **Simulate a crash or a new dispute**, select INV-2043 and register the dispute. Send the approved drafts. Brightline escalates. Northwind and Atlas each get a distinct simulated receipt. Open **Trace** to see the reviewer and the new reply.
+1. **An unrelated customer disputes an invoice.** Open **Run it**, select **v2 · Revised**, run the overnight pass and switch to **Manager**. Approve all three drafts. In **Simulate a crash or a new dispute**, select INV-2043 and register the dispute. Send the approved drafts. Brightline escalates. Northwind and Atlas each get a distinct simulated receipt. Open **Trace** to see the manager’s approval and the reply that cancelled it on INV-2043.
 2. **The balance changes.** On **Start**, apply the $650 payment. The prior $2,150 approval expires. A clerk approves $1,500. After a crash, a replacement worker finds the same receipt. This example runs separately from the review queue.
-3. **The provider accepts a reminder, then the worker crashes.** Reset **Run it**. Approve INV-2043 as the clerk, enable the crash option and send. Start a new worker. The expected result is one provider acceptance and zero duplicates. The optional unsafe comparison shows the cost of retrying blindly.
+3. **The provider accepts a reminder, then the worker crashes.** In **Run it**, select **Reset**. Reset keeps the previous rules and role. Select **v2 · Revised** and **Clerk**, then run the overnight pass. Approve only INV-2043. In **Simulate a crash or a new dispute**, check **Stop the worker after provider acceptance** and send the approved draft. Start a new worker. The expected result is one provider acceptance and zero duplicates. The optional unsafe comparison shows the cost of retrying blindly.
 
 ## Run the invoice example
 
@@ -21,10 +21,10 @@ Run these commands from the `invoice/` directory. Use Python 3.11+, Node.js 22+,
 ```sh
 python -m pip install -r requirements-dev.txt
 make check
-python -m http.server 8000 --bind 127.0.0.1 --directory site
+python -m http.server 8000 --bind 127.0.0.1 --directory ..
 ```
 
-Open [the local replay](http://127.0.0.1:8000/). To exercise the engine itself, run these commands in another terminal.
+Open [the local replay](http://127.0.0.1:8000/invoice/site/). The server uses the repository root so **Back to Close Review** also works. To exercise the engine itself, run these commands in another terminal.
 
 ```sh
 python -m arfollowup demo

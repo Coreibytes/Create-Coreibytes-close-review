@@ -25,8 +25,9 @@
   document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML=icon(el.dataset.icon));
   const engine = window.CloseEngine.create();
   let state = engine.scan();
-  let pilot = false;
-  const revisions = new Map();
+  let page = "review";
+  let selected = "H1";
+  let fromTimeline = false;
   const drawer = $('#drawer');
   const logo = (cedar) => `<svg class="firm-logo" aria-hidden="true" viewBox="0 0 46 46" fill="none">
     <rect width="46" height="46" rx="12" fill="${cedar?'#e0f3ea':'#e5eef5'}"/>
@@ -47,76 +48,141 @@
     return `<button class="source" data-doc="${doc.id}" aria-label="View ${doc.id}, ${esc(name)}, ${esc(desc)}">${thumb(doc)}
       <span><strong>${esc(name)}</strong><small>${doc.id} <b>·</b> ${esc(desc)}</small></span>${icon('up')}</button>`;
   }
-  function card(row) {
-    const cedar = row.firm==='Cedar';
-    const good = row.status==='satisfied';
-    const {stage} = state;
-    const docs = state.documents.filter(d=>d.firm===row.firm).slice().reverse();
-    let label = good ? 'No reminder' : 'Needs review';
-    let reason = cedar ? 'The checklist says missing. The scan contains all four pages of the November statement.' :
-      'November.pdf covers October. The CSV can’t replace a November statement.';
-    if (!cedar) {
-      if (stage==='approved') label='Approved · On hold';
-      if (stage==='arrived') {
-        label=state.arrival==='none'?'Ready to recheck':'Recheck needed';
-        reason = state.arrival==='none'?'No new file has arrived. Check the portal once more before the simulated release.':'A new portal file arrived after approval. Check its contents before releasing the reminder.';
-      }
-      if (stage==='resolved') reason='The new portal file contains the full November statement. Oak Market has already provided it.';
-      if (stage==='sent') {label='Simulated release'; reason='The recheck found no November statement. The manager’s approved request passed the release check.';}
-      if (state.history.length && ['blocked','approved'].includes(stage)) reason='The new file covers September. The November statement is still missing.';
-      if (stage==='blocked') {label='Review again'; reason='The new file covers September. The old draft and approval expired. November is still missing.';}
-      if (row.status==='hold') label='On hold';
-    }
-    return `<article class="firm">
-      <div class="firm-head">${logo(cedar)}<div><div class="firm-name">${row.firm}</div><h2>${row.client}</h2></div>
-      <span class="status ${good?'ok':''}">${icon(good?'done':'clock')}${label}</span></div>
-      <p class="reason">${reason}</p>
-      <div class="sources ${docs.length>2?'three':''}">${docs.map(source).join('')}</div>
-      </article>`;
+  const routes = {
+    valid:    ['November statement','All three pages', 'Skip reminder','Complete evidence retires the draft.'],
+    wrong:    ['Earlier month','September', 'Review again','November is missing. A new approval is required.'],
+    partial:  ['Missing page','2 of 3 pages', 'Request a fix','Ask for a complete copy instead of repeating the original draft.'],
+    mismatch: ['Other account','Conflicting details', 'Hold for staff','Hide the file and ask a manager to verify the source.'],
+    none:     ['No upload','No new evidence','Simulate release','The same evidence and valid approval allow one receipt.']
+  };
+  const stages = {
+    review: ['Review needed','clock'],
+    approved: ['Approved','check'],
+    arrived: ['Recheck due','clock'],
+    blocked: ['Review again','shield'],
+    resolved: ['Complete','done'],
+    sent: ['Simulated','mail']
+  };
+  const currentFirm = () => state.checks.find(c=>c.firm===(page==='cedar'?'Cedar':'Harbor'));
+  const withheld = () => state.stage==='blocked' && state.checks[1].status==='hold';
+  function hero(){
+    const firms = ['review','cedar'].includes(page);
+    const [heading, eyebrow]=firms ? ['Bank statements','November 2026 close'] :
+      page==='lab'?['Test a statement','Sandbox   /   Oak Market'] : ['Pilot plan','90 days   /   Two firms'];
+    $('#hero').innerHTML = '<div class="title"><p class="eyebrow">'+eyebrow+'</p><h1>'+heading+'</h1></div>' + (firms?
+      '<div class="clients" role="group" aria-label="Choose a client">'+['review','cedar'].map(key=>{
+        const cedar=key==='cedar', row=state.checks[cedar?0:1], current=page===key;
+        const [label,symbol]=cedar?stages.resolved:withheld()?['On hold','shield']:stages[state.stage];
+        return '<a href="#'+key+'" '+(current?'aria-current="true"':'')+' class="client" aria-label="'+esc(row.firm+', '+row.client+', '+label)+'">'+logo(cedar)+
+        '<span><small>'+row.firm+'</small><strong>'+row.client+'</strong></span><span class="badge '+(symbol==='done'?'good':'')+'" aria-label="'+label+'">'+icon(symbol)+'<span>'+label+'</span></span></a>'
+      }).join('')+'</div>':'<a class="back" href="#review">'+icon('arrow')+' Back to review</a>');
   }
-  function action() {
-    const {stage, draft, arrival} = state;
-    const complete = stage==='resolved' || stage==='sent';
-    const fresh = stage==='blocked';
-    const step = ['review','blocked'].includes(stage)?1:stage==='approved'?2:3;
-    let heading = 'Portal draft for Oak Market', text=draft?.body, next='Manager review', act='approve', cta='Approve draft', note='Simulation only. Nothing gets sent.', side='', sym='arrow';
-    if (fresh) {heading='New draft for Oak Market'; next='Fresh approval required'; note='Only Harbor’s manager can approve this draft.';}
-    if (stage==='approved') {
-      heading='Manager approved the draft';
-      text='Simulate a client upload before release. The queue will pause for a final check of the portal.';
-      next='Simulate a portal update'; act='valid'; cta='Upload November statement'; sym='upload';
-      side='<div class="branches"><button data-action="wrong">Wrong month</button><span>·</span><button data-action="none">No upload</button></div>';
-      note='';
-    }
-    if (stage==='arrived') {
-      heading=arrival==='none'?'No new upload':'New statement in Harbor’s portal';
-      text=arrival==='none'?'The approved draft is waiting. Recheck the evidence to simulate release if the request is still valid.':'The manager approved a draft before this file arrived. Recheck the account, dates and page count to see whether the request still applies.';
-      next='Final check';act='recheck';cta=arrival==='none'?'Recheck & simulate release':'Recheck before release';note='No real message can leave this demo.';
-    }
-    if (complete) {
-      heading=stage==='resolved'?'Reminder stopped':'Release simulated';
-      text=stage==='resolved'?'Harbor’s old draft and approval were retired. A bookkeeper still needs to reconcile the account.':'The evidence stayed the same and approval was valid. The release was simulated. A bookkeeper still needs the statement to reconcile.';
-      next='Review complete';act='history';cta='See review history';note='Nothing was sent.';sym='history';
-    }
-    return `<section class="task ${complete?'finished':''}" aria-label="Harbor review">
-      <div class="task-header"><div class="context">${icon(complete?'done':step===1?'mail':step===2?'upload':'shield')} Harbor <span>/</span> ${complete?'Outcome':step===1?'Unsent draft':step===2?'Approved draft':'Pre-send check'}</div>
-      <button class="replay" data-action="replay">${icon('replay')}Replay</button></div>
-      <div class="task-grid">
-        <div class="copy"><h2>${heading}</h2><p>${esc(text)}</p></div>
-        <div class="next">
-          <div class="step"><strong>${next}</strong><span>${complete?icon('done'):`Step ${step} of 3`}</span></div>
-          <button class="primary" id="primary" data-action="${act}">${cta} ${icon(sym)}</button>
-          ${side || `<small>${note}</small>`}
+  const fileName = doc=>doc.redacted?'File on hold':doc.kind==='export'?'Ledger CSV':doc.kind==='checklist'?'Checklist':doc.name;
+  function stamp(doc){
+    const fail=doc.hold,valid=doc.valid;
+    const label=valid?'Verified':fail?'Needs review':doc.kind==='export'?'Transactions only':doc.kind==='checklist'?'Open item':
+      doc.period==='Nov 1–30, 2026'?'Incomplete':'Wrong period';
+    return '<span class="stamp '+(valid?'good':fail?'alert':'')+'">'+icon(valid?'done':fail?'shield':'clock')+label+'</span>';
+  }
+  const bank = '<svg class="bank" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 18 24 5l21 13H3ZM6 22h36M7 38h34M4 42h40M10 22v16m9-16v16m10-16v16m9-16v16"/><circle cx="24" cy="13" r="1.6"/></svg>';
+  function paper(doc){
+    const csv=doc.kind==='export',task=doc.kind==='checklist',block=doc.hold||doc.redacted;
+    const rows=block?[['Record','Withheld for review'],['Next step','Verify with manager']]:
+      task?[['Status','Outstanding'],['Requested period','November 2026']]:
+      [['Account','•••• '+doc.account],[csv?'Activity period':'Statement period',doc.period],csv?['Fields','Date, description, amount']:['Pages present',doc.pages]];
+    const name=block?'Protected record':csv?'Transaction export':task?'Close checklist':'Bank statement';
+    return `<div class="paper-stack"><article class="paper">
+        <div class="watermark" aria-hidden="true"></div>
+        <div class="stub">${block?icon('lock'):csv?icon('chart'):task?icon('file'):bank}
+          <div><small>${block?'QUARANTINE':csv?'LEDGER  /  CSV':task?'INTERNAL  /  TASK':'BANK-ISSUED  /  PDF'}</small><h3>${name}</h3></div>
+          <div class="bars" aria-hidden="true"></div>
         </div>
-      </div></section>`;
+        <dl>${rows.map(([k,v],i)=>{
+          const keyValue=i===(block?0:doc.period==='Nov 1–30, 2026' && !doc.valid&&!csv?2:1);
+          return '<div><dt>'+esc(k)+'</dt><dd><span class="'+(keyValue?(doc.valid?'mark verified':'mark'):'')+'">'+esc(v)+'</span></dd></div>';
+        }).join('')}</dl></article></div>`;
   }
-  function render() {
-    $('#queue').innerHTML = `<div class="pair">${state.checks.map(card).join('')}</div>${action()}`;
+  function inspector(){
+    const firm=currentFirm();
+    const docs=state.documents.filter(d=>d.firm===firm.firm).sort((a,b)=>(a.id==='H3'||a.id==='C2'?-1:0)-(b.id==='H3'||b.id==='C2'?-1:0));
+    const doc=docs.find(d=>d.id===selected)||docs[0];
+    const desc=doc.kind==='checklist'?'A checklist can lag behind the portal.':doc.period==='Nov 1–30, 2026'&&doc.valid?'All pages match the account and period.':
+      doc.kind==='export'?'The ledger lists activity, not a bank statement.':doc.redacted?'A manager must verify the account.':doc.period==='Nov 1–30, 2026'?'A complete copy is required.':'This statement does not cover November.';
+    const names=docs.map(d=>`<button data-select="${d.id}" aria-pressed="${doc.id===d.id}">${thumb(d)}<span>${esc(fileName(d))}</span></button>`).join('');
+    return `<div class="proof-title"><div>${icon('file')} <strong>Evidence</strong><span> / ${firm.client}</span></div>
+      <button class="open-file" data-doc="${doc.id}" aria-label="Open ${esc(doc.name)} source details">Open source ${icon('up')}</button></div>
+      <div class="files" role="group" aria-label="Select evidence">${names}</div>
+      <div class="proof" data-source="${doc.id}">${paper(doc)}
+        <div class="proof-note">${stamp(doc)}<p>${desc}</p></div></div>`;
+  }
+  function progress(){
+    const step=page==='cedar'?4:({review:1,approved:2,arrived:3,resolved:4,sent:4,blocked:withheld()?3:1})[state.stage];
+    const steps=page==='cedar'?['Checklist','Portal','Decision']:['Approve','Update','Recheck'];
+    return `<div class="progress"><ol aria-label="Review steps">${steps.map((name,i)=>`<li class="${step>i+1?'complete':step===i+1?'current':''}" ${step===i+1?'aria-current="step"':''}>
+      <span>${step>i+1?icon('check'):i+1}</span>${name}</li>`).join('')}</ol>
+      <button class="replay" data-action="replay" ${page==='cedar'?'hidden':''}>${icon('replay')} Replay</button></div>`;
+  }
+  const cta = (action,label,symbol='arrow')=>`<button class="primary" id="primary" data-action="${action}">${label} ${icon(symbol)}</button>`;
+  function choices(){
+    return '<div class="choices">'+Object.entries(routes).map(([key,[title,desc]],i)=>
+      `<button data-action="${key}" ${!i?'id="primary"':''}>${icon(!i?'upload':key==='none'?'clock':key==='mismatch'?'lock':'file')}<span><strong>${i?'':'Upload '}${title}</strong><small>${desc}</small></span>${icon('arrow')}</button>`).join('')+'</div>';
+  }
+  const panel=(title,text,symbol='mail',tone='')=>`<div class="inset ${tone}"><div>${icon(symbol)} ${title}</div><p>${esc(text)}</p></div>`;
+  function mobileSource(doc){
+    if(!doc || doc.redacted || doc.hold) return '';
+    return `<button class="mobile-source" data-doc="${esc(doc.id)}">
+      <span>${icon('file')}${esc(doc.name)} ${icon('up')}</span>
+      <strong>${esc(doc.period)}</strong>
+      <span>Account •••• ${esc(doc.account)} · ${esc(doc.pages)} pages</span>
+    </button>`;
+  }
+  function action(){
+    const {stage, arrival, draft, approval, time} = state;
+    let title='Review the reminder', subtitle='Oak Market’s November.pdf covers October. The ledger shows transactions, but we still need the statement.', note='You’re Harbor’s manager', content='', next='';
+    let tone='';
+    if(page==='cedar'){
+      title='No reminder needed'; subtitle='The checklist says Aster Studio still owes a statement. The portal already has all four November pages.';
+      note='You’re Cedar’s bookkeeper';tone='success';
+      content=panel('Statement verified','Use Scan_08.pdf to update the checklist. The bookkeeper can start reconciliation.','done','clear');
+      next='<a id="primary" class="primary" href="#review">Review Oak Market '+icon('arrow')+'</a>';
+    }else if(stage==='approved'){
+      title='What happens next?';subtitle='The draft is approved and waiting. Choose what happens in the portal before release.';
+      content=choices();note='Simulate Oak Market’s response';
+    }else if(stage==='arrived'){
+      const fixed=approval.status==='retired';
+      title=fixed?'Verify the replacement':arrival==='none'?'No new upload':'A file just arrived';
+      subtitle=fixed?'The manager supplied a replacement. The original approval remains retired.':arrival==='none'?'The portal hasn’t changed. Confirm the draft still matches the evidence before simulating release.':'Oak Market uploaded a statement after approval. Check whether it satisfies the request.';
+      note='Harbor · Final check';
+      content=mobileSource(byId('H3')||byId('H1'))+panel(fixed?'Manager correction':arrival==='none'?'Approval on file':'Draft paused',fixed?'Check the new statement. Nothing can leave on the old approval.':arrival==='none'?'If the evidence still matches, record a single simulated receipt.':'The new file changes the evidence. Retire the old approval and evaluate the new record.','shield');
+      next=cta('recheck',arrival==='none'?'Recheck & simulate release':fixed?'Verify replacement':'Recheck before release','shield');
+    }else if(stage==='resolved'||stage==='sent'){
+      const stopped=stage==='resolved';
+      title=stopped?'Reminder stopped':'Release simulated';tone='success';
+      subtitle=stopped?'The complete November statement is on file. Oak Market won’t be asked twice.':'The statement is still missing. The portal had no changes and the approval still matched.';
+      note='Harbor · Decision';
+      content=panel(stopped?'Hand off to bookkeeping':'One receipt · '+state.receipt.id,stopped?'The old draft and approval are retired. A bookkeeper still needs to reconcile the account.':'One request was simulated. No message was sent. A retry cannot create a second receipt.','done','clear');
+      next=cta('compare','Compare outcomes','split')+(stopped?'':'<button class="minor" data-action="retry">Test a retry</button>');
+    }else if(withheld()){
+      title='Account mismatch';note='Harbor · Human review';tone='hold';
+      subtitle='The account does not match Oak Market. The file is hidden and the original approval is retired.';
+      content=panel('Release blocked','A manager must verify the source. Simulate replacing the file with the correct statement.','lock','warn');
+      next=cta('correct','Simulate manager correction');
+    }else{
+      if(stage==='blocked'){
+        title='Fresh approval required';tone='hold';
+        subtitle=arrival==='partial'?'Only two of three November pages arrived. The manager must review the revised request.':'The new file covers September. November is still missing, so the old approval no longer applies.';
+      }
+      content=mobileSource(byId('H3')||byId('H1'))+panel('Unsent draft · Oak Market',draft.body);
+      next=cta('approve',stage==='blocked'?'Approve new draft':'Approve draft');
+    }
+    return `${progress()}<div class="decision-body ${tone}" data-stage="${page==='cedar'?'cedar':stage}">
+      <div class="meta"><span>${note}</span><time>${icon('clock')}${page==='cedar'?'9:00 AM':time}</time></div>
+      <h2>${title}</h2><p class="summary">${subtitle}</p>${content}
+      ${next?'<div class="next">'+next+'</div>':''}</div>`;
+  }
+  function render(){
     hero();
-  }
-  function hero() {
-    $('#eyebrow').innerHTML = pilot?'90-day pilot &nbsp; / &nbsp; Two firms':`November 2026 close <i></i> ${icon('clock')} <time>${esc(state.time)}</time>`;
-    $('#headline').innerHTML = pilot?'Is the pilot worth <em>expanding?</em>':'Which client needs a <em>reminder?</em>';
+    $('#queue').innerHTML=`<div class="workspace"><section class="decision" aria-label="Decision">${action()}</section><section aria-label="Evidence inspector" class="evidence">${inspector()}</section></div>`;
   }
   function openDialog(title, label, content) {
     drawer.innerHTML=`<div class="dialog-head"><div><p class="kicker">${esc(label)}</p><h2 id="dialog-heading">${esc(title)}</h2></div>
@@ -126,32 +192,31 @@
     drawer.querySelector('[data-action="close"]').focus();
   }
   function evidence(doc) {
-    const seen = doc.seen || (doc.id==='H3'?revisions.get(doc.version)?.seen:null) || '9:00 AM';
+    const seen = doc.seen || '9:00 AM';
     const paper = `<div class="sheet ${doc.kind}"><div>${thumb(doc)}<span>${esc(doc.source)} <b>·</b> ${seen}</span><span>${doc.id} · v${doc.version}</span></div>
       <pre>${esc(doc.body)}</pre></div>`;
     const other = state.documents.filter(d => d.firm===doc.firm && d.id!==doc.id);
-    openDialog(doc.name,doc.firm+' / '+doc.client,paper+
+    openDialog(doc.name,doc.firm+' / '+doc.client,(fromTimeline?'<button class="text-btn previous" data-action="history">← Review history</button>':'')+paper+
       `<h3>${doc.valid?'Statement verified':'Why this record falls short'}</h3><p>${esc(doc.reason)}</p>
       <dl><div><dt>Local classification</dt><dd>${esc(doc.label)}</dd></div>
       <div><dt>Matched terms</dt><dd>${esc(doc.signals.join(', ') || 'None')}</dd></div>
       <div><dt>Required period</dt><dd>Nov 1–30, 2026</dd></div>
       <div><dt>Client account</dt><dd>•••• 4821</dd></div>
       <div><dt>Reviewer</dt><dd>${state.checks.find(c=>c.firm===doc.firm).reviewer}</dd></div></dl>
-      <h3>Other ${doc.firm} records</h3><div class="related">${other.map(source).join('')}</div>`);
+      ${fromTimeline?'':`<h3>Other ${doc.firm} records</h3><div class="related">${other.map(source).join('')}</div>`}`);
   }
   function history() {
-    let upload=0;
+
     function historyTag(id, row) {
-      if (id==='H3' && row.actor==='Portal') upload++;
-      const v=id==='H3'?upload:null;
-      return byId(id)?`<button data-doc="${id}" data-version="${v||''}">${id}${v?' v'+v:''}${icon('up')}</button>`:`<span>${esc(id)}</span>`;
+      const v=row.versions?.[id];
+      return byId(id)?`<button data-doc="${id}" data-version="${v||''}">${id}${v&&id==='H3'?' v'+v:''}${icon('up')}</button>`:`<span>${esc(id)}</span>`;
     }
     const rows=state.audit.map(row=>`<li><small>${row.time} &nbsp;·&nbsp; ${esc(row.actor)}</small>
       <h3>${esc(row.title)}</h3><p>${esc(row.detail)}</p>
       <div class="tags">${row.ids.map(id=>historyTag(id,row)).join('')}</div></li>`).join('');
     openDialog('Review history','Current simulation',`<ol class="timeline">${rows}</ol>
       ${state.receipt?`<p>Simulated receipt ${esc(state.receipt.id)} · ${state.receipt.time}</p>`:''}
-      <p class="fine">Replay clears the history for this run. No client messages are sent.</p>`);
+      <p class="fine">Replay at Harbor clears the history for both firms. No client messages are sent.</p>`);
   }
   function policy() {
     openDialog('Statement policy','November 2026 close',`
@@ -161,26 +226,6 @@
       <dl><div><dt>Cedar · Aster Studio</dt><dd>Bookkeeper</dd></div><div><dt>Harbor · Oak Market</dt><dd>Manager</dd></div></dl>
       <h3>Recheck before release</h3><p>Retire the draft and its approval if the underlying records changed. A new request needs fresh approval. Every reconciliation stays with a bookkeeper.</p>
       <button class="text-btn" data-action="model">How the model works ${icon('arrow')}</button>`);
-  }
-  function model() {
-    openDialog('How the model works','Runs in this browser',`
-      <h3>Classify the contents</h3><p>A small Naive Bayes classifier trains locally on 12 fictional text samples. It scores words in each record to identify a statement, export or checklist. The filename stays out of that calculation.</p>
-      <h3>Check the facts</h3><p>Rules check the structured text, isolate each firm’s records and decide whether a draft is allowed. The message uses a fixed template. The reviewer and portal are simulated.</p>
-      <div class="test"><label for="sample">Try another sample for November.pdf</label>
-        <select id="sample">
-          <option value="original">October statement</option><option value="full">November statement</option>
-          <option value="short">Missing one page</option><option value="conflict">Different account</option>
-          <option value="unreadable">Unreadable scan</option></select><div id="result" role="status"></div>
-      </div>
-      <p class="fine">This test leaves the queue unchanged. The demo reads fictional text extracts only. It has no file upload, live integration or delivery service.</p>`);
-    $('#sample').onchange=sample;
-    sample();
-  }
-  function sample() {
-    const original = byId('H1').body;
-    const full = original.replace('Oct 1–31','Nov 1–30');
-    const d = engine.inspect('H1',{original,full,short:full.replace('3 of 3','2 of 3'),conflict:full.replace('4821','2233'),unreadable:'### ___ ***'}[$('#sample').value]);
-    $('#result').innerHTML=`<pre>${esc(d.body)}</pre><strong>${esc(d.label)} · ${d.hold?'Human review':d.valid?'Accepted':'Insufficient'}</strong><p>${esc(d.reason)}</p>`;
   }
   const sliders = [
     ['cases','Eligible reviews per month',200,10,1000,10],
@@ -208,14 +253,16 @@
           <p>Hours equal assisted reviews × minutes saved ÷ 60. This estimate excludes setup costs. Cash savings depend on how the team uses the time.</p>
         </div>
       </div></div>
+      <div id="compare-pilot"></div>
       <div class="rollout">
         <article><div class="kicker">Days 1–30</div><h3>Visit every firm</h3><p>Watch a close with each team. Record baseline review time and errors. Agree on one shared statement policy and a reviewer at each pilot firm.</p></article>
         <article><div class="kicker">Days 31–60</div><h3>Run two pilots</h3><p>Test alongside manual reviews. Meet weekly with both leads to compare actual adoption, minutes including rework, missed requests and false reminders.</p></article>
-        <article><div class="kicker">Days 61–90</div><h3>Decide whether to expand</h3><p>Require 75% adoption, positive net value and 98% agreement with human reviews at each firm. Halt on any cross-firm exposure or unauthorized release.</p></article>
+        <article><div class="kicker">Days 61–90</div><h3>Decide whether to expand</h3><p>Require 75% adoption, positive net value and 98% agreement with human reviews at each firm. Pause both pilots for data exposure, duplicate requests, stale approvals or unauthorized releases.</p></article>
       </div>
       <p class="plan-note">Proposed thresholds for the pilot. These are fictional inputs and targets, with no measured results yet.</p>`;
     $('#plan').querySelectorAll('input').forEach(input=>input.oninput=calculate);
     calculate();
+    window.renderPilotComparison?.(document.querySelector("#compare-pilot"));
   }
   function calculate() {
     const [cases,adoption,manual,assisted,rate,cost] = sliders.map(([key,,,,,,unit])=>{
@@ -230,50 +277,132 @@
     $('#hours').textContent=hours.toLocaleString('en-US',{maximumFractionDigits:2});
     $('#value').textContent=dollars(hours*rate);
   }
-  function route() {
-    if (location.hash==='#main') return;
-    pilot = location.hash==='#pilot';
-    $('#queue').hidden=pilot;
-    $('#plan').hidden=!pilot;
-    document.querySelectorAll('nav a').forEach(a=>a.hash===(pilot?'#pilot':'#review')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-    hero();
-    if (pilot&&!$('#plan').children.length) plan();
+  function compare(){
+    openDialog('Compare outcomes','Oak Market / Alternate runs',
+      '<p>Start each run with the same approved draft. Select a row to try the final check.</p><div class="runs">'+Object.entries(routes).map(([key,[title,,end,desc]])=>
+        `<button data-run="${key}"><span><strong>${title} ${icon('arrow')} ${end}</strong><small>${desc}</small></span>${icon('up')}</button>`).join('')+
+      '</div><p class="fine">A new run replaces this simulation and its history. No email leaves this browser.</p>');
+  }
+  function model(){
+    openDialog('How the AI works','Local model',`
+      <h3>Read the text</h3><p>A Naive Bayes classifier learns from 12 fictional samples. It uses the words inside a file to identify a statement, ledger export or checklist. It ignores the filename.</p>
+      <h3>Check the evidence</h3><p>Rules check the issuer, account, dates and page count. A checklist or transaction export cannot replace a statement. Each firm uses its own records.</p>
+      <h3>Keep a person in control</h3><p>The request uses a fixed template. A manager reviews the draft. New evidence invalidates that approval, even when the new document is incomplete.</p>
+      <p class="fine">The browser uses synthetic text extracts. Portal events and approvals are simulated. There is no live integration or email service.</p>
+      <a class="primary" href="#lab" data-dismiss>Try a file ${icon('arrow')}</a>`);
+  }
+  let settings = {month:'Nov',pages:3,bankIssued:true,match:true};
+  function lab(){
+    const fields=[
+      ['month','Statement period',[['Nov','November'],['Oct','October'],['Sep','September']]],
+      ['pages','Pages present',[[3,'3 of 3'],[2,'2 of 3'],[1,'1 of 3']]],
+      ['match','Account ending',[[true,'Matches 4821'],[false,'Different account']]],
+      ['bankIssued','Source',[[true,'Bank issued'],[false,'Unverified issuer']]]
+    ];
+    $('#sandbox').innerHTML=`<div class="workspace">
+      <section class="controls"><div class="task-header"><strong>Change the evidence</strong>
+      <button data-action="labreset" class="replay">${icon('replay')} Reset</button></div>
+      <div class="fields">${fields.map(([key,name,opts])=>`<fieldset><legend>${name}</legend><div>
+        ${opts.map(([val,txt])=>'<button data-field="'+key+'" data-value="'+val+'">'+txt+'</button>').join('')}</div></fieldset>`).join('')}
+      <p class="fine">The review queue stays unchanged. Try changing the account on a complete statement.</p></div></section>
+      <section class="labresult evidence" aria-label="Review result" aria-live="polite"></section></div>`;
+    testFile();
+  }
+  function testFile(){
+    document.querySelectorAll('[data-field]').forEach(el=>el.setAttribute('aria-pressed',String(settings[el.dataset.field])===el.dataset.value));
+    const d=engine.test(settings);
+    const labels={skip:'Skip reminder',draft:'Prepare a draft',hold:'Hold for review'};
+    const fields={account:'Account',period:'Period',pages:'Pages',issuer:'Issuer'};
+    $('.labresult').innerHTML=`<div class="proof-title"><div>${icon('file')} Model label<span> / ${esc(d.label)}</span></div></div>
+      <div class="lab-pad"><h2>${labels[d.decision]}</h2><p>${esc(d.reason)}</p>
+      <div class="tests">${Object.entries(fields).map(([k,label])=>'<span class="'+d.fields[k]+'">'+icon(d.fields[k]==='pass'?'done':d.fields[k]==='fail'?'close':'lock')+label+'<span class="sr"> '+d.fields[k]+'</span></span>').join('')}</div>
+      <pre>${esc(d.body)}</pre></div>`;
+  }
+  function route(){
+    
+    page=({ '#lab':'lab', '#pilot':'pilot', '#cedar':'cedar' })[location.hash]||'review';
+    if(drawer.open)drawer.close();
+    $('#queue').hidden=!['review','cedar'].includes(page);
+    $('#plan').hidden=page!=='pilot';
+    $('#sandbox').hidden=page!=='lab';
+    document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(page==='cedar'?'review':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+    if(page==='pilot'){hero();if(!$('#plan').children.length)plan();}
+    else if(page==='lab'){hero();lab();}
+    else render();
     window.scrollTo(0,0);
   }
-  function advance(act) {
-    if (act==='replay') {revisions.clear();engine.reset();state=engine.scan();}
-    else if (act==='approve') state=engine.approve();
-    else if (act==='recheck') state=engine.recheck();
-    else {
-      state=engine.arrive(act);
-      if (act!=='none') {
-        const upload=byId('H3');
-        revisions.set(upload.version,{...upload,seen:state.time});
+  function advance(act){
+    if(act==='replay'){
+      if(page==='cedar'){
+        selected='C2';
+        render();
+        $('.files [data-select="C2"]')?.focus();
+        return;
       }
-    }
+      engine.reset();state=engine.scan();selected='H1';
+      if(page!=='review'){location.hash='review';return;}
+    }else if(act==='approve')state=engine.approve();
+    else if(act==='recheck'||act==='retry')state=engine.recheck();
+    else if(act==='correct'){state=engine.correct();selected='H3';}
+    else {state=engine.arrive(act);selected=byId('H3')?'H3':'H1';}
     render();
-    $('#announce').textContent=state.time+' '+state.message+' '+$('.copy h2').textContent;
-    if (act==='replay') {window.scrollTo(0,0);$('#main').focus({preventScroll:true});return;}
-    $('#primary').focus({preventScroll:true});
-    const task=$('.task');
-    if (task.getBoundingClientRect().bottom>window.innerHeight-10) task.scrollIntoView({block:'center'});
+    if(act==='retry')return history();
+    $('#announce').textContent=state.time+' '+$('.decision h2').textContent;
+    if(act==='replay'){window.scrollTo(0,0);$('#main').focus({preventScroll:true});return;}
+    $('#primary')?.focus({preventScroll:true});
+    if($('#primary')?.getBoundingClientRect().bottom>innerHeight-10||$('.decision').getBoundingClientRect().top<0)
+      $('.decision').scrollIntoView({block:'start'});
   }
   document.addEventListener('click',e=>{
+    if(e.target.closest('.skip')){e.preventDefault();$('#main').focus();return;}
+    if(e.target.closest('[data-dismiss]')){
+      drawer.close();
+      if(page==='lab'){
+        e.preventDefault();
+        const first = $('#sandbox [data-field]');
+        first?.focus({preventScroll:true});
+        first?.scrollIntoView({block:'center'});
+      }
+      return;
+    }
     const b=e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.doc) return evidence(revisions.get(Number(b.dataset.version)) || byId(b.dataset.doc));
-    const act=b.dataset.action;
-    if (act==='close') drawer.close();
-    if (act==='history') history();
-    if (act==='policy') policy();
-    if (act==='model') model();
-    if (act==='defaults') plan();
-    if (['approve','valid','wrong','none','recheck','replay'].includes(act)) advance(act);
+    if(!b)return;
+    const {action:act,doc,version,select,field,value,run}=b.dataset;
+    if(doc){
+      if(!drawer.open)fromTimeline=false;
+      else if(b.closest('.timeline'))fromTimeline=true;
+      return evidence((version&&engine.inspectVersion(doc,Number(version)))||engine.inspectVersion(doc,byId(doc).version)||byId(doc));
+    }
+    if(select){
+      selected=select;$('.evidence').innerHTML=inspector();
+      $('.evidence [data-select="'+select+'"]').focus({preventScroll:true});return;
+    }
+    if(run){
+      drawer.close();engine.reset();engine.scan();engine.approve();state=engine.arrive(run);selected=run==='none'?'H1':'H3';
+      if(page!=='review')location.hash='review';
+      else {render();$('#primary')?.focus();}
+      return;
+    }
+    if(field){
+      settings[field]=field==='month'?value:field==='pages'?Number(value):value==='true';
+      testFile();return;
+    }
+    if(act==='labreset'){settings={month:'Nov',pages:3,bankIssued:true,match:true};testFile();}
+    if(act==='close')drawer.close();
+    if(act==='history')history();
+    if(act==='policy')policy();
+    if(act==='model')model();
+    if(act==='defaults'){
+      plan();
+      $('[data-action="defaults"]').focus({preventScroll:true});
+    }
+    if(act==='compare')compare();
+    if(['approve','recheck','replay','correct','retry',...Object.keys(routes)].includes(act))advance(act);
   });
   drawer.addEventListener('click',e=>{
-    if (e.target===drawer && (e.clientX<drawer.getBoundingClientRect().left || e.clientY<drawer.getBoundingClientRect().top || e.clientY>drawer.getBoundingClientRect().bottom)) drawer.close();
+    const r=drawer.getBoundingClientRect();
+    if(e.target===drawer&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))drawer.close();
   });
   window.addEventListener('hashchange',route);
-  render();
   route();
 })();

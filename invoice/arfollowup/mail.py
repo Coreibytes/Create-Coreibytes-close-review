@@ -3,6 +3,7 @@ Everything here is a local simulator. A real provider would need its own contrac
 from __future__ import annotations
 
 import sqlite3
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -82,7 +83,10 @@ class ReceiptGateway:
     idempotent = True
 
     def __init__(self, path: str, clock: Clock | None = None):
-        self.db = sqlite3.connect(path)
+        # The threaded API creates the gateway before starting request handlers.
+        # Serialize whole transactions so one handler never shares a partial write.
+        self._lock = threading.Lock()
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL, accepted_at REAL, payload_hash TEXT)")
         # All processes sharing this simulator use the same business epoch, including after a restart.
         if clock is None:
@@ -94,19 +98,22 @@ class ReceiptGateway:
         self.clock = clock
 
     def close(self) -> None:
-        self.db.close()
+        with self._lock:
+            self.db.close()
 
     def find(self, key: str) -> str | None:
-        row = self.db.execute("SELECT id FROM receipts WHERE key=?", (key,)).fetchone()
+        with self._lock:
+            row = self.db.execute("SELECT id FROM receipts WHERE key=?", (key,)).fetchone()
         return row[0] if row else None
 
     def receipt(self, key: str) -> dict | None:
-        row = self.db.execute("SELECT id, accepted_at, payload_hash FROM receipts WHERE key=?", (key,)).fetchone()
+        with self._lock:
+            row = self.db.execute("SELECT id, accepted_at, payload_hash FROM receipts WHERE key=?", (key,)).fetchone()
         return {"id": row[0], "key": key, "accepted_at": row[1], "payload_hash": row[2]} if row else None
 
     def send(self, key: str, to: str, subject: str, body: str) -> str:
-        now = self.clock.now()
-        with self.db:
+        with self._lock, self.db:
+            now = self.clock.now()
             self.db.execute("INSERT INTO receipts(key,id,accepted_at,payload_hash) VALUES(?,?,?,?) ON CONFLICT(key) DO NOTHING",
                             (key, f"sim-{uuid4().hex}", now, payload_hash(to, subject, body)))
             return self.db.execute("SELECT id FROM receipts WHERE key=?", (key,)).fetchone()[0]

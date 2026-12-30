@@ -84,8 +84,10 @@ NEG = re.compile(r"\b(not paid|haven'?t paid|hasn'?t been paid|have not paid|has
                  r"|payment (?:was|has|is) not (?:sent|made|issued)|not (?:yet )?(?:sent|made) (?:the |a )?payment)\b")
 _LEGAL = re.compile(r"\b(attorney|lawyer|legal action|counsel|sue)\b")
 _STOP = re.compile(r"\b(stop (?:contacting|emailing|calling|sending|messaging)|do not contact|don'?t contact|remove us from)\b")
+_PAUSE_REMINDERS = re.compile(r"\bhold off (?:on )?(?:sending )?(?:(?:any|further|more|payment) )*reminders?\b")
 _DISPUTE = re.compile(
     r"\b(disput(?:e[ds]?|ing)|discrepanc(?:y|ies)|contest(?:ed|ing)?|incorrect|disagree|wrong (?:amount|rate|price)|"
+    r"(?:invoice|bill|charge|amount|balance|total|rate|price) (?:is|looks|seems) wrong|"
     r"(?:charged|billed|invoiced) (?:in error|twice|by mistake)|(?:pricing|billing|invoice|rate) error|duplicate (?:invoice|charge)|"
     r"hold on this invoice|never ordered|didn't order|not what we agreed|isn't what we agreed)\b")
 _NOT_DISPUTE = re.compile(r"\b(?:not|never|no|\w+n't) (?:going to |want to |wish to |plan to )?(?:disput|contest)\w*")
@@ -96,6 +98,7 @@ _WRONG = re.compile(
     r"(?:left|departed) (?:our|the|this) (?:company|organization|firm))\b")
 _PAID = re.compile(
     r"\b(paid(?! yet)|payment (?:was |has been )?(?:sent|made|issued|processed|released|went out)|payment is on its way|"
+    r"payment (?:has )?(?:already )?cleared|"
     r"sent (?:the |a |our )?payment|remittance|wired|(?:wire|ach) (?:sent|went out|processed|cleared))\b")
 _PO = re.compile(r"\b(?:po|purchase order)\b")
 _PO_PROBLEM = re.compile(r"\b(missing|need[s]?|without|no po|not (?:been )?(?:provided|attached|included|received)|isn'?t on|wasn'?t on|didn'?t (?:include|have))\b")
@@ -134,9 +137,12 @@ def classify_v2(text: str, received: str = AS_OF) -> Classification:
     note = None
     if _LEGAL.search(t):
         sig.append(("legal_threat", 0.95, None, "attorney/legal"))
-    if _STOP.search(t):
+    disputed = _DISPUTE.search(_NOT_DISPUTE.sub("", t))
+    # A temporary reminder pause tied to a dispute follows the dispute's manager review
+    # and account hold. A standalone pause or explicit stop blocks contact directly.
+    if _STOP.search(t) or (_PAUSE_REMINDERS.search(t) and not disputed):
         sig.append(("stop_contact", 0.93, None, "asks us to stop contacting them"))
-    if _DISPUTE.search(_NOT_DISPUTE.sub("", t)):
+    if disputed:
         sig.append(("dispute", 0.92, None, "dispute / discrepancy language"))
     if _WRONG.search(t):
         sig.append(("wrong_recipient", 0.9, None, "says we have the wrong contact"))

@@ -46,8 +46,8 @@ test('C2 overrides C1, November.pdf is October, and the November CSV does not co
   assert.equal(engine.inspect('H2').valid, false);
   assert.equal(state.draft.firm, 'Harbor');
   assert.deepEqual(state.draft.ids, ['H1', 'H2']);
-  assert.match(state.draft.body, /Oak Market.*November 2026.*operating account statement.*portal/);
-  assert.doesNotMatch(state.draft.body, /4821|Cedar|Aster|H1|H2/);
+  assert.match(state.draft.body, /^Could you please upload the full November 2026 operating account statement to the portal\?$/);
+  assert.doesNotMatch(state.draft.body, /4821|Cedar|Aster|Harbor|Oak Market|H1|H2/);
   assert.equal(state.approval, null);
   assert.equal(state.receipt, null);
   assert.deepEqual(engine.scan(), state);
@@ -286,4 +286,211 @@ test('snapshots cannot rewrite records, approvals, audit events or future sessio
   assert.deepEqual(result.audit.slice(0, prior.audit.length), prior.audit);
   assert.deepEqual(engine.reset(), create().view());
   assert.deepEqual(engine.scan(), create().scan());
+});
+
+test('a partial upload targets the missing evidence and requires a new manager decision', () => {
+  const engine = reviewed();
+  const stale = engine.arrive('partial');
+  assert.equal(stale.stale, true);
+  assert.equal(stale.receipt, null);
+  const blocked = engine.recheck();
+  assert.equal(blocked.stage, 'blocked');
+  assert.equal(blocked.checks[1].partialPages, '2 of 3');
+  assert.equal(blocked.approval.status, 'retired');
+  assert.equal(blocked.history[0].id, 'D1');
+  assert.equal(blocked.draft.id, 'D2');
+  assert.match(blocked.draft.body, /^We received 2 of 3 pages[^.!?]*November 2026 operating account statement to the portal\?$/);
+  assert.doesNotMatch(blocked.draft.body, /4821|H3|Cedar|Harbor|Oak Market/);
+  assert.equal(engine.correct().stage, 'blocked');
+  assert.equal(engine.approve('Manager', 'D1').stage, 'blocked');
+  assert.equal(engine.approve('Bookkeeper', 'D2').stage, 'blocked');
+  assert.equal(engine.approve('Manager', 'D2').stage, 'approved');
+  assert.equal(engine.arrive('none').stale, false);
+  const sent = engine.recheck();
+  assert.equal(sent.receipt.draftId, 'D2');
+  assert.equal(sent.receipt.approvalId, 'H0.2');
+  assert.equal(engine.recheck().audit.at(-1).title, 'Duplicate suppressed');
+});
+
+test('approval expires even when a new upload has the same partial content', () => {
+  const engine = reviewed();
+  for (let i = 1; i <= 3; i++) {
+    assert.equal(engine.arrive('partial').stale, true);
+    const result = engine.recheck();
+    assert.equal(result.draft.id, 'D' + (i + 1));
+    assert.equal(result.history.length, i);
+    assert.equal(result.approval.status, 'retired');
+    assert.equal(result.receipt, null);
+    assert.equal(engine.inspect('H3').version, i);
+    engine.approve();
+  }
+  engine.arrive('valid');
+  const result = engine.recheck();
+  assert.equal(result.stage, 'resolved');
+  assert.equal(result.history.length, 4);
+  assert.equal(result.receipt, null);
+});
+
+test('mismatched upload is withheld before classification, ranking and audit display', () => {
+  const engine = reviewed();
+  const arrival = engine.arrive('mismatch');
+  const record = engine.inspect('H3');
+  assert.equal(record.name, 'Statement.pdf');
+  assert.deepEqual(record.signals, []);
+  assert.equal(record.redacted, true);
+  assert.equal(record.hold, true);
+  assert.equal(record.valid, false);
+  for (const key of ['issuer','account','pages','period']) assert.equal(record[key], null);
+  assert.equal(engine.search('Harbor').some(doc => doc.id === 'H3'), false);
+  assert.equal(engine.search('Cedar').some(doc => doc.id === 'H3'), false);
+  assert.deepEqual(engine.search('Harbor', '9614'), []);
+  assert.equal(arrival.stale, true);
+  assert.equal(engine.correct().audit.at(-1).title, 'Action blocked');
+  const blocked = engine.recheck();
+  assert.equal(blocked.checks[1].status, 'hold');
+  assert.equal(blocked.approval.status, 'retired');
+  assert.equal(blocked.draft.status, 'retired');
+  assert.equal(engine.approve().stage, 'blocked');
+  assert.equal(engine.recheck().receipt, null);
+  assert.doesNotMatch(JSON.stringify([arrival,blocked,record,engine.inspectVersion('H3',1)]), /9614/);
+});
+
+test('correction is manager-only, rechecks evidence and preserves the original restricted version', () => {
+  const engine = reviewed();
+  assert.equal(engine.correct().stage, 'approved');
+  engine.arrive('mismatch');
+  engine.recheck();
+  for (const role of ['Client','Bookkeeper','manager',null]) {
+    assert.equal(engine.correct(role).stage, 'blocked');
+    assert.equal(engine.inspect('H3').version, 1);
+  }
+  const repaired = engine.correct();
+  assert.equal(repaired.stage, 'arrived');
+  assert.equal(repaired.correction, true);
+  assert.equal(repaired.approval.status, 'retired');
+  assert.equal(repaired.receipt, null);
+  assert.deepEqual(repaired.audit.at(-1).versions, {H3:2});
+  const result = engine.recheck();
+  assert.equal(result.stage, 'resolved');
+  assert.equal(result.correction, false);
+  assert.equal(result.history.length, 1);
+  assert.equal(result.audit.filter(row => row.title === 'Draft and approval retired').length, 1);
+  assert.equal(result.receipt, null);
+  assert.equal(engine.inspectVersion('H3',1).label, 'Restricted file');
+  assert.equal(engine.inspectVersion('H3',2).seen, '9:08 AM');
+  assert.equal(engine.inspectVersion('H3',2).valid, true);
+  assert.equal(engine.recheck().receipt, null);
+  assert.doesNotMatch(JSON.stringify(result), /9614/);
+});
+
+test('a corrected file is never a shortcut to release, even under a later change', () => {
+  const engine = reviewed();
+  engine.arrive('mismatch');
+  engine.recheck();
+  engine.correct();
+  engine.replace('H3', engine.inspect('H1').body);
+  const result = engine.recheck();
+  assert.equal(result.stage, 'blocked');
+  assert.equal(result.receipt, null);
+  assert.equal(result.draft.id, 'D2');
+  assert.equal(result.draft.status, 'pending');
+  assert.equal(result.history.length, 1);
+  assert.equal(result.approval.status, 'retired');
+  assert.equal(engine.correct().stage, 'blocked');
+  assert.equal(engine.recheck().receipt, null);
+});
+
+test('an added conflicting account marker never exposes the supplied record to viewers', () => {
+  const engine = reviewed();
+  engine.arrive('valid');
+  const hidden = engine.inspect('H3').body + '\nAccount ending 1122\nOther account owner';
+  engine.replace('H3', hidden);
+  const result = engine.recheck();
+  assert.equal(result.checks[1].status, 'hold');
+  assert.equal(result.receipt, null);
+  assert.doesNotMatch(JSON.stringify([result,engine.inspect('H3'),engine.inspectVersion('H3',2)]), /1122|Other account owner/);
+});
+
+test('history resolves earlier source versions and replay clears the archive', () => {
+  const engine = reviewed();
+  engine.arrive('wrong');
+  engine.recheck();
+  engine.approve();
+  engine.arrive('valid');
+  const final = engine.recheck();
+  const versions = final.audit.filter(row => row.title === 'New upload').map(row => row.versions.H3);
+  assert.deepEqual(versions, [1,2]);
+  const original = engine.inspectVersion('H3',1);
+  assert.equal(original.seen, '9:06 AM');
+  assert.equal(original.period, 'Sep 1–30, 2026');
+  assert.equal(engine.inspectVersion('H3',2).seen, '9:13 AM');
+  original.body = 'Changed';
+  assert.match(engine.inspectVersion('H3',1).body, /Sep 1–30/);
+  assert.equal(engine.inspectVersion('H3',3), null);
+  assert.equal(engine.inspectVersion('H3',null), null);
+  engine.reset();
+  assert.equal(engine.inspectVersion('H3',1), null);
+  assert.equal(engine.inspectVersion('H1',1).seen, '9:00 AM');
+});
+
+test('read-only sandbox exposes classifier and policy choices without touching the queue', () => {
+  const engine = reviewed();
+  const live = engine.view();
+  const demo = engine.test();
+  assert.equal(demo.decision, 'skip');
+  assert.deepEqual(demo.fields, {account:'pass',issuer:'pass',period:'pass',pages:'pass'});
+  assert.equal(engine.test({month:'February'}).period, 'Feb 1–28, 2026');
+  assert.equal(engine.test({month:'October'}).decision, 'draft');
+  assert.equal(engine.test({month:'NOVEMBER',pages:'3'}).decision, 'skip');
+  assert.equal(engine.test({month:'Nov',pages:3,total:5}).decision, 'draft');
+  const weak = engine.test({bankIssued:false});
+  assert.equal(weak.kind, 'statement');
+  assert.equal(weak.fields.issuer, 'fail');
+  assert.equal(weak.decision, 'hold');
+  const restricted = engine.test({match:false});
+  assert.equal(restricted.decision, 'hold');
+  assert.equal(restricted.fields.account, 'fail');
+  assert.equal(restricted.fields.period, 'unknown');
+  assert.doesNotMatch(JSON.stringify(restricted), /9614/);
+  assert.deepEqual(engine.view(), live);
+});
+
+test('sandbox exercises every month, one to three pages, both issuer and account conditions', () => {
+  const engine = create();
+  const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  for (const month of months) for (const pages of [1,2,3]) {
+    for (const match of [true,false]) for (const bankIssued of [true,false]) {
+      const sample = engine.test({month, pages, bankIssued, match});
+      const decision = !match || !bankIssued ? 'hold' : month === 'Nov' && pages === 3 ? 'skip' : 'draft';
+      assert.equal(sample.decision, decision, JSON.stringify({month,pages,match,bankIssued}));
+    }
+  }
+});
+
+test('malformed sandbox inputs do not create positive matches or modify state', () => {
+  const engine = reviewed();
+  const state = engine.view();
+  for (const sample of [null, [], 42, {month:'Nov 1'}, {month:null}, {month:'<script>bad</script>'},
+    {bankIssued:'true'}, {match:1}, {pages:'3 of 3'}, {pages:0}, {pages:4}, {pages:-1}, {pages:1.2},
+    {pages:NaN}, {pages:Infinity}, {pages:Object.create(null)}, {total:0}, {pages:100,total:100}]) {
+    const outcome = engine.test(sample);
+    assert.equal(outcome.decision, 'hold');
+    assert.equal(outcome.valid, false);
+    assert.doesNotMatch(outcome.body, /script/);
+  }
+  assert.deepEqual(engine.view(), state);
+});
+
+test('a conflicting or ambiguous account stays out of every evidence view', () => {
+  for (const key of ['Account ending: 9614','Account  ending 9614','Account ending ****9614','Account ending 4821\nAccount ending: 9614','Acct: 9614','****9614']) {
+    const e = create();
+    e.scan(); e.approve(); e.arrive('valid');
+    const body = e.inspect('H3').body.replace('Account ending 4821',key);
+    const v = e.replace('H3',body);
+    assert.equal(e.inspect('H3').redacted,true);
+    assert.equal(e.inspectVersion('H3',2).redacted,true);
+    assert.equal(e.search('Harbor','9614').length,0);
+    assert.ok(!JSON.stringify(v).includes('9614'));
+    assert.equal(e.recheck().stage,'blocked');
+  }
 });

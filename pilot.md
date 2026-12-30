@@ -18,7 +18,7 @@ If a partner wants to accept a transaction file instead of a statement, ask what
 ## First 90 days
 
 1. **Days 1–30.** Visit every member firm. Inventory approved tools and existing skills before adding anything. Baseline review minutes, follow-up frequency and rework for a completed close at each firm. Choose two willing teams with different systems and a named partner sponsor. Agree on success and stop criteria before seeing pilot results.
-2. **Days 31–60.** Map read-only portal, checklist and ledger data inside the existing platform. Compare suggestions against independent staff decisions without sending messages. Ask one reviewer at each firm to run the five [training packets](skill/review.md) and teach a backup. Review every disagreement weekly.
+2. **Days 31–60.** Map read-only portal, checklist and ledger data inside the existing platform. Compare suggestions against independent staff decisions without sending messages. Ask one reviewer at each firm to run the seven [training packets](skill/review.md) and teach a backup. Review every disagreement weekly.
 3. **Days 61–90.** Launch a draft-only workflow in both teams’ normal queues after local sign-off. Staff decide whether to use a draft and release messages through their existing channel. Track eligible cases even when the assistant is skipped. Roll back to the manual checklist if a stop condition occurs.
 
 ## The weekly decision

@@ -9,6 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23082633'/%3E%3Cpath d='M6 7h15M6 13h8M6 19l7 6L26 10' fill='none' stroke='%239eeacb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="engine.js"></script>
+  <script defer src="pilot.js"></script>
   <script defer src="ui.js"></script>
 </head>
 <body>
@@ -22,7 +23,8 @@
         <span>Close Review <small>by Habib Ferdous</small></span>
       </a>
       <nav aria-label="Workspace">
-        <a href="#review" aria-current="page"><span data-icon="split"></span>Review queue</a>
+        <a href="#review"><span data-icon="split"></span>Review desk</a>
+        <a href="#lab"><span data-icon="file"></span>Test a file</a>
         <a href="#pilot"><span data-icon="chart"></span>Pilot plan</a>
       </nav>
       <div class="tools">
@@ -30,56 +32,23 @@
         <button data-action="policy"><span data-icon="shield"></span>Policy</button>
       </div>
     </div>
-    <div class="wrap hero">
-      <div>
-        <p id="eyebrow" class="eyebrow">Month-end close &nbsp; / &nbsp; November 2026</p>
-        <h1 id="headline">Which client needs a <em>reminder?</em></h1>
-      </div>
-      <svg class="illustration" viewBox="0 0 380 168" fill="none" aria-hidden="true">
-        <defs>
-          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#9ce6cc" opacity=".28"/></pattern>
-          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v4" stroke="#88d8ba" stroke-width="1"/></pattern>
-          <linearGradient id="folder" x2="0.95" y2="0.35"><stop stop-color="#60b49d"/><stop offset="1" stop-color="#237d75"/></linearGradient>
-        </defs>
-        <rect x="0" y="34" width="380" height="116" fill="url(#grid)"/>
-        <g stroke="#65ab9b" stroke-width=".9">
-          <path d="M40 136H238M72 143h251M111 150h142" opacity=".62"/>
-          <path d="M40 97h55m-36-8h68m-98-8h44m222-18h53m-33 8h21M109 44h70m-54-9h67"/>
-          <path d="M207 139l-52-78q-3-6 2-6h33l13 10h91l43 74z" fill="#16545b"/>
-        </g>
-        <g transform="rotate(10 251 102)">
-          <rect x="212" y="25" width="82" height="96" rx="3" fill="#164753" stroke="#78c9b1"/>
-          <path d="M224 44h52M224 51h35M224 58h38M224 65h52" stroke="#78c9b1" stroke-width="2"/>
-        </g>
-        <g transform="rotate(-8 208 80)">
-          <rect x="152" y="21" width="95" height="117" rx="3" fill="#f5f2e8" stroke="#082633" stroke-width="3"/>
-          <path d="M165 37h29" stroke="#082633" stroke-width="4"/>
-          <path d="M165 49h69M165 56h55M165 63h69M165 70h69M165 77h37M165 84h69" stroke="#72ada0" stroke-width="2"/>
-          <path d="M224 32v11m5-15v15m5-8v8" stroke="#19776a" stroke-width="3"/>
-        </g>
-        <path d="M291 139H134l-26-61q-3-7 4-7h39l13 10h99q6 0 8 5l20 53z" fill="url(#folder)" stroke="#94e3cb" stroke-width="1.4"/>
-        <path d="M134 136l-25-62h40l13 11h96l20 51z" fill="url(#hatch)" opacity=".48"/>
-        <path d="M139 92h29" stroke="#acead5" stroke-width="3"/>
-        <g stroke="#082633" stroke-linecap="round">
-          <path d="M291 102l40 36" stroke-width="17"/>
-          <path d="M291 102l40 36" stroke="#f6c77e" stroke-width="11"/>
-          <circle cx="266" cy="77" r="39" stroke-width="3" fill="#f8d194"/>
-          <circle cx="266" cy="77" r="31" stroke-width="2.5" fill="#103c46"/>
-          <path d="M251 77l10 10 20-21" stroke="#a4efd3" stroke-width="5" stroke-linejoin="round"/>
-        </g>
-        <g fill="#f6cc8d"><path d="M91 36q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M331 90q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/></g>
-      </svg>
-    </div>
   </header>
   <main class="wrap" id="main" tabindex="-1">
     <noscript>This interactive review requires JavaScript. Enable it and reload the page to begin.</noscript>
+    <div id="hero"></div>
     <section id="queue" aria-label="Statement review"></section>
+    <section id="sandbox" hidden aria-label="Statement test"></section>
     <section id="plan" hidden aria-label="Pilot plan"></section>
   </main>
   <footer class="wrap">
-    <span><span data-icon="lock"></span> Local model <b>•</b> Fictional records <b>•</b> No emails sent</span>
-    <button data-action="model">How the model works <span data-icon="arrow"></span></button>
+    <span><span data-icon="lock"></span> Fictional records <b>·</b> Nothing gets sent</span>
+    <div><button data-action="model">How the AI works <span data-icon="up"></span></button>
+    <button data-action="compare">Compare outcomes <span data-icon="split"></span></button></div>
   </footer>
+  <aside class="links wrap" aria-label="Related resources">
+    <a href="https://coreibytes.github.io/Create-Coreibytes-close-review/invoice/site/" target="_blank" rel="noopener">Explore the invoice replay ↗</a>
+    <a href="https://github.com/Coreibytes/Create-Coreibytes-close-review" target="_blank" rel="noopener">Source &amp; tests ↗</a>
+  </aside>
   <div id="announce" class="sr" role="status"></div>
   <dialog aria-labelledby="dialog-heading" id="drawer"></dialog>
 </body>

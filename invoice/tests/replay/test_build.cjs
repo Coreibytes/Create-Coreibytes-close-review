@@ -21,7 +21,7 @@ for (const [name, mutate] of Object.entries({
   }
 })) {
   test("Replay stays closed with " + name, t => {
-    const dom = new JSDOM(html, {url:"https://example.invalid/#lab", runScripts:"outside-only"});
+    const dom = new JSDOM(html, {url:"file:///portfolio/invoice/site/index.html#lab", runScripts:"outside-only"});
     const w = dom.window, d = w.document;
     t.after(() => w.close());
     w.eval(data);
@@ -29,7 +29,9 @@ for (const [name, mutate] of Object.entries({
     w.eval(app);
     assert.ok(d.querySelector("#integrity.bad"));
     assert.ok(d.querySelector("main").hidden && d.querySelector("#nav").parentElement.hidden);
-    assert.ok(!d.querySelector("#retry").hidden && d.querySelector("#retry").getAttribute("href"));
+    assert.ok(!d.querySelector("#retry").hidden);
+    assert.equal(d.querySelector("#retry").href, "file:///portfolio/invoice/site/index.html");
+    assert.equal(d.querySelector("header a[href='../../index.html']").href, "file:///portfolio/index.html");
     assert.equal(d.querySelector("#b-run").onclick, null);
   });
 }

@@ -24,6 +24,8 @@ Inspect the evidence in **History**. Choose **Replay** to change the second step
 | --- | --- |
 | November statement | Retire the draft and approval. |
 | Wrong month | September arrives. Require fresh approval. |
+| Missing page | Retire the old draft and request a complete statement with fresh approval. |
+| Other account | Withhold the record. A manager must correct it before rechecking. |
 | No upload | Record one simulated receipt. |
 
 ## Pilot the workflow at two firms
@@ -36,26 +38,30 @@ Inspect the evidence in **History**. Choose **Replay** to change the second step
 | Days 31–60 | Compare drafts against manual reviews. Track adoption, time including rework, missed requests and false reminders weekly. Keep delivery disabled. |
 | Days 61–90 | Consider expansion only if **each firm** reaches 75% adoption, 98% agreement with human reviewers and positive net value. |
 
-**Stop immediately** for cross-firm exposure, an unauthorized release, a duplicate request or use of a stale approval.
+**Pause both pilots immediately** for any cross-client or cross-firm exposure, an unauthorized release, a duplicate request or use of a stale approval.
 
 In **Pilot plan**, 150 assisted reviews at six minutes saved per review free 15 hours. At $60 an hour less $300 in costs, that represents **$600 in monthly capacity value**. This example excludes setup costs. Cash savings depend on how firms use that time.
 
 These are proposed targets. Compare each firm against its own baseline. Before adding a firm, map its portal, ledger and checklist to the same evidence fields. Rehearse a wrong upload with the local reviewer and confirm they can stop the queue. Use their corrections to improve the shared instructions.
+
+### See where the average fails
+
+Open **Pilot plan → Compare firms** to try four fixed examples. The first shows 75% adoption overall, but only 60% at Harbor. Download the decision to see the counts and the proposed next step. The examples stay separate from the adjustable forecast. To reproduce the same calculation from the command line, run `node pilot.js baseline`, replacing `baseline` with `improved`, `quality` or `incident` as needed.
 
 ## Onboard reviewers in an existing AI tool
 
 Run the tests and generate a single-client exercise from the repository root with Node.js 22+.
 
 ```sh
-node --test tests/engine.test.cjs
+node --test tests/*.test.cjs
 node skill/packet.cjs harbor
 ```
 
-Paste the second command’s output into a fresh conversation in a firm-approved tool. Repeat separately with `cedar`, `late`, `wrong` and `none`. Each packet includes [review instructions](skill/SKILL.md). Use the [reviewer guide](skill/review.md) to check citations, decisions and approval status. Estimate accuracy on unseen cases from each firm.
+Paste the second command’s output into a fresh conversation in a firm-approved tool. Repeat separately with `cedar`, `late`, `wrong`, `none`, `partial` and `mismatch`. Each packet includes [review instructions](skill/SKILL.md). Use the [reviewer guide](skill/review.md) to check citations, decisions and approval status. Estimate accuracy on unseen cases from each firm.
 
 ## How it works and where it stops
 
-A local Naive Bayes classifier learns document types from 12 fictional examples. Rules check structured text and document versions. A template supplies the draft. Try incomplete or unreadable records under **How the model works**.
+A local Naive Bayes classifier learns document types from 12 fictional examples. Rules check structured text and document versions. A template supplies the draft. Try one missing page or an unverified issuer under **Test a file**.
 
 Both firms’ samples share one browser. Roles and uploads are simulated. History lives in memory. Nothing is sent. Before using client data, enforce firm and client access on the server, authenticate reviewers and verify versions against the portal. Keep release authority outside the model.
 
@@ -70,7 +76,7 @@ Open `index.html` for the review queue or `invoice/site/index.html` for the invo
 ```sh
 node scripts/pack.cjs
 node scripts/pack.cjs --check
-node --test tests/engine.test.cjs
+node --test tests/*.test.cjs
 ```
 
 Built by [Habib Ferdous](https://www.linkedin.com/in/habibferdous/) with synthetic records.

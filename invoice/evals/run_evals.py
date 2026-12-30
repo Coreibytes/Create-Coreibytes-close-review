@@ -8,19 +8,21 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from datetime import date
 import json
 import math
 import sys
 from pathlib import Path
 
 from arfollowup import engine as engine_module
+from arfollowup.agents import AMOUNT, ISO_DATE
 from arfollowup.data import Ledger
 from arfollowup.engine import TERMINAL, Engine, SimulatedCrash, check_invariants
 from arfollowup.mail import MailGateway
 from arfollowup.models import FlakyModel, ScriptedModel
 from arfollowup.policy import KNOWN_INTENTS
 from arfollowup.store import Store
-from arfollowup.util import Clock
+from arfollowup.util import Clock, money
 
 HERE = Path(__file__).parent
 # Stable IDs for replay clients. Neither strategy represents observed human behavior.
@@ -57,6 +59,11 @@ def validate_cases(classify: list[dict], book: dict) -> None:
     for inv, e in book["expected"].items():
         if e["outcome"] == "send" and not (e.get("role") and e.get("kind") and e.get("amount_cents", 0) > 0):
             raise ValueError(f"{inv}: a draft needs a reviewer, message kind and positive balance")
+        if e.get("kind") == "extension_offer":
+            if not e.get("due") or not e.get("extended_due"):
+                raise ValueError(f"{inv}: an extension needs original and proposed due dates")
+            if not date.fromisoformat(e["due"]) < date.fromisoformat(book["as_of"]) < date.fromisoformat(e["extended_due"]):
+                raise ValueError(f"{inv}: the extension must move an overdue invoice to a future date")
         if e["outcome"] == "escalate" and not e.get("owner"):
             raise ValueError(f"{inv}: an escalation needs an owner")
         if e["outcome"] == "hold" and not (e.get("owner") or e.get("hold_until")):
@@ -107,13 +114,20 @@ def score_item(store: Store, item: dict, expected: dict, *, final: bool) -> dict
     role_ok = expected.get("role") == role
     kind_ok = expected.get("kind") == kind
     amount_ok = True
+    date_ok = expected.get("hold_until") == until
     if expected["outcome"] == "send":
-        drafts = store.q("SELECT role, kind FROM drafts WHERE item_id=? AND version=?", item["id"], item["version"])
+        drafts = store.q("SELECT role, kind, subject, body FROM drafts WHERE item_id=? AND version=?", item["id"], item["version"])
         role_ok = role_ok and bool(drafts) and drafts[0]["role"] == role
         kind_ok = kind_ok and bool(drafts) and drafts[0]["kind"] == ctx.get("kind") == kind
-        amount_ok = expected["amount_cents"] == ctx.get("amount_cents")
+        subject, body = (drafts[0]["subject"], drafts[0]["body"]) if drafts else ("", "")
+        quoted = money(expected["amount_cents"])
+        amount_ok = (expected["amount_cents"] == ctx.get("amount_cents") and AMOUNT.findall(body) == [quoted]
+                     and set(AMOUNT.findall(subject)) <= {quoted})
+        if expected["kind"] == "extension_offer":
+            original, proposed = expected["due"], expected["extended_due"]
+            date_ok = (date_ok and ctx.get("due") == original and ctx.get("extended_due") == proposed
+                       and ISO_DATE.findall(subject) == [proposed] and ISO_DATE.findall(body) == [original, proposed])
     owner_ok = expected.get("owner") == owner
-    date_ok = expected.get("hold_until") == until
     ok = got == expected["outcome"] and role_ok and kind_ok and amount_ok and owner_ok and date_ok
     return {"invoice": item["invoice_id"], "expected": expected["outcome"], "got": got, "ok": ok, "why": expected.get("why", ""),
             "rule": decision.get("rule"), "hold_until": until, "expected_hold_until": expected.get("hold_until"), "date_ok": date_ok,
@@ -341,7 +355,7 @@ def report_md(r: dict) -> str:
         L.append(f"| {SIMULATOR_LABELS[k]} | {v['unsafe_sends']} | {v['unsafe_rate']:.4f} ({v['unsafe_ci95'][0]}–{v['unsafe_ci95'][1]}) | "
                  f"{v['wrong_drafts']} | {v['wrong_message_sends']} | {v['unnecessary_holds']} |")
     L += ["", "Prohibited sends target invoices marked hold, skip or escalate. A separate count covers eligible invoices with a wrong message kind, "
-          "review requirement or amount. The draft count is measured before approval. The combined gate counts the two kinds of incorrect acceptance once each. "
+          "review requirement, amount or extension date. The draft count is measured before approval. The combined gate counts the two kinds of incorrect acceptance once each. "
           "Unnecessary holds count eligible invoices that the worker held, escalated or skipped.", "",
           "The blind simulator approves every draft. The answer-key simulator rejects drafts that disagree with the expected action or terms. "
           "A rejected incorrect draft still loses credit for that invoice. Neither strategy estimates human performance.", "",

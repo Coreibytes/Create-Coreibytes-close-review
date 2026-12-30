@@ -43,6 +43,8 @@
    "role": "ar_manager",
    "why": "extension offer",
    "kind": "extension_offer",
+   "due": "2026-12-02",
+   "extended_due": "2026-12-31",
    "amount_cents": 330000
   },
   "INV-2049": {

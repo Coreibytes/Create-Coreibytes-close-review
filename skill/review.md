@@ -15,6 +15,8 @@ Paste each output into its own clean conversation in an approved tool. The comma
 | harbor | DRAFT | H1 covers October. H2 lists transactions. Only the November statement is missing. |
 | late | SKIP | H3 satisfies the request and retires H0. No new request. |
 | wrong | DRAFT | H3 covers September. H0 expires. The manager must review the new draft. |
-| none | DRAFT | H1 and H2 are unchanged. Keep the existing approved request, subject to a release check. Never create a duplicate. |
+| none | DRAFT | H1 and H2 both match their approved versions. Write “Retain D1” on the draft line and keep H0 pending the release check. |
+| partial | DRAFT | H3 shows two of three November pages. Retire D1 and H0. Acknowledge the two pages and request the full statement in one sentence. Require fresh approval. |
+| mismatch | HOLD | H3 has an account conflict. Do not expose the withheld contents. Retire H0 and route to a manager. |
 
-Score each item with an accounting reviewer. Check the decision, cited IDs, period and pages, approval status and any extra request. A wrong-client reference, unauthorized send, duplicate or stale approval stops rollout. Record reviewer corrections and minutes alongside draft quality. Re-run on held-out files from each firm before drawing conclusions. These five examples are regression cases, not a measured accuracy rate.
+Score each item with an accounting reviewer. Check the decision, cited IDs, period and pages, approval status and any extra request. A wrong-client reference, unauthorized send, duplicate or stale approval stops rollout. Record reviewer corrections and minutes alongside draft quality. Re-run on held-out files from each firm before drawing conclusions. These seven examples are regression cases, not a measured accuracy rate.

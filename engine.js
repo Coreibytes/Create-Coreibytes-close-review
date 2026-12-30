@@ -1,5 +1,8 @@
 // Synthetic November 2026 close. All records, reviewers and receipts live in memory.
 // One interactive queue (Harbor), plus an independent Cedar policy evaluation.
+// This models decisions in a browser. A real deployment must bind identities,
+// access, source versions and releases to authenticated, durable server records.
+// A printed bank label or account suffix cannot establish provenance by itself.
 (function (root) {
   'use strict';
 
@@ -75,11 +78,13 @@
       'Transaction export (CSV)\nAccount ending 4821\nActivity period: Nov 1–30, 2026\nDate,Description,Amount')
   ];
   const months = 'January February March April May June July August September October November December'.split(' ');
+  const monthIndex = month => months.findIndex(name =>
+    typeof month === 'string' && [name, name.slice(0, 3)].some(form => form.toLowerCase() === month.toLowerCase()));
   function readPeriod(value) {
     const match = /^([a-z]+) (\d{1,2})[-–](\d{1,2}), (\d{4})$/i.exec(value);
     if (!match) return null;
     const [, month, start, end, year] = match;
-    const index = months.findIndex(name => [name, name.slice(0, 3)].includes(month));
+    const index = monthIndex(month);
     if (index < 0 || +start < 1 || +start > +end || +end > new Date(Date.UTC(+year, index + 1, 0)).getUTCDate()) return null;
     return months[index].slice(0, 3) + ' ' + Number(start) + '–' + Number(end) + ', ' + year;
   }
@@ -87,32 +92,79 @@
   // Extraction accepts the sample's structured text format only. Unknown lines,
   // contradictory fields, unreadable text or ambiguous origin stop a release.
   function analyze(doc, owner) {
-    const { kind, signals } = classify(doc.body);
+    // A mismatched suffix is a reason to stop, never a reason to search
+    // for a different client. Withhold the text before inference or ranking.
     const lines = doc.body.trim().split(/\r?\n/).map(line => line.trim());
     const account = /^Account ending (\d{4})$/.exec(lines[1])?.[1] || null;
+    const markers = lines.filter(line => /\b(?:account|acct)\b/i.test(line));
+    const ambiguous = markers.length && (markers.length !== 1 || account !== owner.account);
+    const missingAccount = doc.source !== 'Checklist' && !account && /\d/.test(doc.body);
+    if (doc.firm !== owner.firm || doc.client !== owner.client || ambiguous || missingAccount) {
+      return {
+        id: doc.id, version: doc.version, firm: owner.firm, client: owner.client, source: doc.source,
+        name: doc.name, kind: 'unknown', signals: [], label: 'Restricted file', redacted: true,
+        account: null, period: null, issuer: null, pages: null, valid: false, hold: true,
+        body: 'File withheld pending a manager’s review.',
+        reason: 'The account does not match. Hold the request and verify the file with a manager.'
+      };
+    }
+    const { kind, signals } = classify(doc.body);
     const period = readPeriod(/^(?:Statement|Activity) period: (.+)$/.exec(lines[2])?.[1]);
     const page = /^Pages present: ([1-9]\d{0,3}) of ([1-9]\d{0,3})$/.exec(lines[3]);
     const pages = page ? page[1] + ' of ' + page[2] : null;
     const issuer = lines[0] === 'Bank-issued statement' ? 'Bank' : null;
     const result = (reason, status) => ({
-      ...doc, kind, signals, label: labels[kind], account, period, pages, issuer, reason,
+      ...doc, kind, signals, redacted: false, label: labels[kind], account, period, pages, issuer, reason,
       valid: status === 'valid', hold: status === 'hold'
     });
 
     if (doc.source === 'Checklist') return result('A checklist entry cannot verify receipt.');
-    if (account && account !== owner.account) return result('Account ending conflicts with the client record.', 'hold');
+
     if (doc.source === 'Ledger' && kind === 'export' && account && period &&
         lines.length === 4 && lines[0] === 'Transaction export (CSV)' &&
         lines[2].startsWith('Activity period: ') && lines[3] === 'Date,Description,Amount') {
       return result('A transaction export cannot replace a bank statement.');
     }
+    if (doc.source === 'Portal' && lines[0] === 'Client-prepared statement') {
+      return result('The client prepared this file. A reviewer must verify the source before proceeding.', 'hold');
+    }
+    if (page && +page[1] > +page[2]) return result('Page count conflicts with the stated total. Ask a person to check.', 'hold');
     if (doc.source !== 'Portal' || kind !== 'statement' || !issuer || !account || !period ||
-        !lines[2].startsWith('Statement period: ') || !page || +page[1] > +page[2] || lines.length !== 4) {
+        !lines[2].startsWith('Statement period: ') || !page || lines.length !== 4) {
       return result('Unclear or conflicting source. A person must verify the file.', 'hold');
     }
     if (period !== target) return result('Covers ' + period + '. November 1–30, 2026 is required.');
     if (page[1] !== page[2]) return result('Incomplete statement. Only ' + pages + ' pages are present.');
-    return result('Bank-issued statement covers all of November. All ' + page[2] + ' pages are present.', 'valid');
+    const pagesSeen = page[2] === '1' ? 'The single page is present.' : 'All ' + page[2] + ' pages are present.';
+    return result('Bank-issued statement covers all of November. ' + pagesSeen, 'valid');
+  }
+
+  // The sandbox builds one fictional extract, then runs the same code as
+  // the queue. Any malformed control value fails closed. No files or free-form
+  // client content are needed. The sandbox has no access to the queue.
+  function test(options = {}) {
+    const validOptions = options && typeof options === 'object' && !Array.isArray(options);
+    const { month = 'Nov', pages = 3, total = 3, bankIssued = true, match = true } = validOptions ? options : {};
+    const index = monthIndex(month);
+    const count = n => /^[1-9][0-9]?$/.test(typeof n === 'string' || typeof n === 'number' ? String(n) : '');
+    const proper = validOptions && index >= 0 && count(pages) && count(total) &&
+      typeof bankIssued === 'boolean' && typeof match === 'boolean';
+    let body = 'Missing or invalid sample field.';
+    if (proper) {
+      const end = new Date(Date.UTC(2026, index + 1, 0)).getUTCDate();
+      body = statement(months[index].slice(0, 3) + ' 1–' + end + ', 2026', pages + ' of ' + total);
+      if (!bankIssued) body = body.replace('Bank-issued', 'Client-prepared');
+      if (!match) body = body.replace(harbor.account, '9614');
+    }
+    const doc = analyze(record('TEST', harbor, 'Portal', 'November.pdf', body), harbor);
+    const checked = (known, pass) => known ? (pass ? 'pass' : 'fail') : 'unknown';
+    const fields = {
+      account: checked(proper, match),
+      period: checked(doc.period, doc.period === target),
+      pages: checked(doc.pages, proper && String(pages) === String(total)),
+      issuer: checked(proper && !doc.redacted, doc.issuer === 'Bank')
+    };
+    return { ...doc, fields, decision: doc.hold ? 'hold' : doc.valid ? 'skip' : 'draft' };
   }
 
   // Always scope before scoring. Ranking helps a reviewer find evidence, but
@@ -142,16 +194,26 @@
       reason: valid.id + ' verifies the complete November statement.' +
         (checklist ? ' It takes priority over ' + checklist.id + '.' : ' No request needed.')
     };
+    const partial = documents.find(doc => doc.kind === 'statement' && doc.period === target && doc.pages);
     const reason = documents.filter(doc => doc.source !== 'Checklist').map(doc => {
       if (doc.kind === 'export') return doc.id + ' is a transaction export.';
       if (doc.period !== target) return doc.id + ' covers ' + doc.period + '.';
       return doc.id + ' is incomplete (' + doc.pages + ' pages).';
     }).join(' ');
-    return { ...owner, ids, status: 'missing', reason: reason || 'No bank statement is on file.' };
+    return { ...owner, ids, status: 'missing', partialPages: partial?.pages || null, reason: reason || 'No bank statement is on file.' };
   }
 
   function create() {
     let rows, stage, minutes, message, audit, checks, draft, approval, receipt, arrival, history, releases;
+    let correction, versions;
+    function remember(row) {
+      const owner = firms.find(company => company.firm === row.firm);
+      versions.set(row.id + ':' + row.version, { ...analyze(row, owner), seen: time() });
+    }
+    function inspectVersion(id, version) {
+      if (typeof id !== 'string' || !Number.isInteger(version)) return null;
+      return copy(versions.get(id + ':' + version) || null);
+    }
     function time() {
       const hour = Math.floor(minutes / 60) % 24;
       return (hour % 12 || 12) + ':' + String(minutes % 60).padStart(2, '0') + (hour < 12 ? ' AM' : ' PM');
@@ -160,18 +222,23 @@
     const revision = () => JSON.stringify(scoped(rows, harbor).map(row => [row.id, row.version]));
     function log(actor, title, detail, ids = []) {
       message = detail;
-      audit.push(Object.freeze({ id: 'A' + (audit.length + 1), time: time(), actor, title, detail, ids: Object.freeze([...ids]) }));
+      const revisions = Object.fromEntries(rows.filter(row => ids.includes(row.id)).map(row => [row.id, row.version]));
+      audit.push(Object.freeze({
+        id: 'A' + (audit.length + 1), time: time(), actor, title, detail,
+        ids: Object.freeze([...ids]), versions: Object.freeze(revisions)
+      }));
     }
     function search(firm, query = '') {
       const owner = firms.find(candidate => candidate.firm === firm);
       if (!owner || typeof query !== 'string') return [];
       const local = scoped(rows, owner).map(doc => analyze(doc, owner));
-      return copy(rank(local, query));
+      return copy(rank(local.filter(doc => !doc.redacted), query));
     }
     function view() {
       return copy({
         stage, time: time(), message, documents: documents(), checks, draft, approval, receipt,
-        evidence: search('Harbor', 'November 2026 bank statement 4821'), audit, arrival, history
+        evidence: search('Harbor', 'November 2026 bank statement 4821'), audit, arrival, history, correction,
+        stale: approval?.status === 'active' && approval.revision !== revision()
       });
     }
     function reset() {
@@ -181,6 +248,9 @@
       audit = [];
       history = [];
       releases = new Map();
+      correction = false;
+      versions = new Map();
+      rows.forEach(remember);
       draft = approval = receipt = arrival = null;
       checks = firms.map(owner => ({ ...owner, status: 'pending', reason: 'Ready to check.', ids: [] }));
       message = 'Four source records ready.';
@@ -191,9 +261,10 @@
       return view();
     }
     function newDraft(check) {
+      const opening = check.partialPages ? 'We received ' + check.partialPages + ' pages, so could' : 'Could';
       return {
         id: 'D' + (history.length + 1), firm: check.firm, client: check.client, ids: check.ids,
-        body: 'Could you please upload ' + check.client + '’s complete November 2026 operating account statement to the portal? Thank you.',
+        body: opening + ' you please upload the full November 2026 operating account statement to the portal?',
         status: 'pending', revision: revision()
       };
     }
@@ -223,22 +294,48 @@
       log(role, 'Approval recorded', draft.id + ' approved. A final evidence check is still required.', [id, ...draft.ids]);
       return view();
     }
+    function newUpload(body) {
+      let row = rows.find(doc => doc.id === 'H3');
+      if (row) { row.body = body; row.version++; }
+      else {
+        row = record('H3', harbor, 'Portal', 'Statement.pdf', body);
+        rows.push(row);
+      }
+      remember(row);
+      return inspect('H3');
+    }
     function arrive(choice) {
-      if (stage !== 'approved' || !['valid', 'wrong', 'none'].includes(choice)) return refuse('Select a valid event after approval.');
+      if (stage !== 'approved' || !['valid', 'wrong', 'none', 'partial', 'mismatch'].includes(choice)) return refuse('Select a valid event after approval.');
       minutes += 1;
       arrival = choice;
       stage = 'arrived';
       if (choice === 'none') {
         log('Portal', 'No new files', 'No upload arrived before the final check.');
       } else {
-        const body = statement(choice === 'valid' ? target : 'Sep 1–30, 2026', '3 of 3');
-        const old = rows.find(doc => doc.id === 'H3');
-        if (old) { old.body = body; old.version++; }
-        else rows.push(record('H3', harbor, 'Portal', 'Statement.pdf', body));
-        const upload = inspect('H3');
-        log('Portal', 'New upload', 'Harbor received Statement.pdf (H3 v' + upload.version +
-          ') covering ' + upload.period + '. Recheck before release.', ['H3']);
+        const body = statement(choice === 'wrong' ? 'Sep 1–30, 2026' : target,
+          choice === 'partial' ? '2 of 3' : '3 of 3');
+        const upload = newUpload(choice === 'mismatch' ? body.replace(harbor.account, '9614') : body);
+        const detail = upload.redacted ? ' was withheld because the account does not match.' :
+          ' covers ' + upload.period + ' with ' + upload.pages + ' pages.';
+        log('Portal', 'New upload', 'Statement.pdf (H3 v' + upload.version + ')' + detail +
+          ' Recheck before release.', ['H3']);
       }
+      return view();
+    }
+    // This path models a manager replacing a quarantined upload after a
+    // policy hold. A correction never grants release authority.
+    function correct(role = 'Manager') {
+      if (role !== harbor.reviewer || stage !== 'blocked' || checks[1].status !== 'hold' ||
+          !inspect('H3')?.redacted || draft?.status !== 'retired') {
+        return refuse('A manager can replace a quarantined upload only after review.');
+      }
+      minutes += 1;
+      const upload = newUpload(statement(target, '3 of 3'));
+      arrival = 'valid';
+      correction = true;
+      stage = 'arrived';
+      log('Manager', 'Corrected file', 'The manager replaced the quarantined file with H3 v' +
+        upload.version + '. Verify the replacement before closing this request.', ['H3']);
       return view();
     }
     function recheck() {
@@ -247,18 +344,23 @@
         log('Policy', 'Duplicate suppressed', 'This request already has a simulated receipt. No second release.', [releases.get(key).id]);
         return view();
       }
-      if (stage !== 'arrived' || approval?.status !== 'active' || approval.draftId !== draft?.id ||
-          approval.role !== harbor.reviewer || draft.status !== 'approved') return refuse('No approved request is queued for a final check.');
+      if (stage !== 'arrived' || (!correction && (approval?.status !== 'active' || approval.draftId !== draft?.id ||
+          approval.role !== harbor.reviewer || draft.status !== 'approved'))) return refuse('No approved request is queued for a final check.');
       minutes += 1;
       const docs = documents();
       checks = firms.map(owner => evaluate(owner, docs));
       const check = checks[1];
       const ids = ['H4', approval.id, ...check.ids];
-      if (approval.revision !== revision() || draft.revision !== revision() || check.status !== 'missing') {
-        approval.status = 'retired';
-        draft.status = 'retired';
-        history.push(copy(draft));
-        log('Policy', 'Draft and approval retired', 'Harbor’s evidence changed. ' + draft.id + ' and ' + approval.id + ' can no longer be used.', ids);
+      if (correction || approval.revision !== revision() || draft.revision !== revision() || check.status !== 'missing') {
+        if (correction) {
+          correction = false;
+          log('Policy', 'Replacement checked', 'The previous request remains retired.', ids);
+        } else {
+          approval.status = 'retired';
+          draft.status = 'retired';
+          history.push(copy(draft));
+          log('Policy', 'Draft and approval retired', 'Harbor’s evidence changed. ' + draft.id + ' and ' + approval.id + ' can no longer be used.', ids);
+        }
         if (check.status === 'satisfied') {
           stage = 'resolved';
           log('Policy', 'Reminder suppressed', 'The November statement is on file. A bookkeeper still needs to reconcile the account.', ids);
@@ -268,7 +370,8 @@
         } else {
           stage = 'blocked';
           draft = newDraft(check);
-          log('Assistant', 'Fresh approval required', 'November is still missing. A manager must review the new draft ' + draft.id + '.', ids);
+          const reason = check.partialPages ? 'The November statement is incomplete.' : 'November is still missing.';
+          log('Assistant', 'Fresh approval required', reason + ' A manager must review the new draft ' + draft.id + '.', ids);
         }
         return view();
       }
@@ -294,12 +397,13 @@
       if (row.body !== body) {
         row.version++;
         row.body = body;
+        remember(row);
         log(row.source, 'Sample revised', 'Source ' + id + ' now has revision ' + row.version + '.', [id]);
       }
       return view();
     }
     reset();
-    return Object.freeze({ view, reset, scan, approve, arrive, recheck, search, inspect, replace });
+    return Object.freeze({ view, reset, scan, approve, arrive, recheck, search, inspect, replace, test, correct, inspectVersion });
   }
 
   const api = Object.freeze({ create, classify });

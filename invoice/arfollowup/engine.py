@@ -21,7 +21,7 @@ from .mail import AmbiguousOutcome, DeliveryGateway, TransientError, payload_has
 from .models import Model
 from .policy import decide, required_role
 from .schema import ROLE_PERMS, Classification, Decision, can_approve
-from .store import Store
+from .store import ItemChanged, Store
 from .trace import Tracer
 from .util import Clock, Masker, add_days, sha
 
@@ -167,7 +167,10 @@ class Engine:
                 if it["state"] in ("SENDING", "APPROVED") and it["next_at"] > self.clock.now():
                     return it["state"]
                 before = it["state"]
-                getattr(self, f"_h_{before}")(it)
+                try:
+                    getattr(self, f"_h_{before}")(it)
+                except ItemChanged:
+                    continue  # a reviewer won the write, reload their decision
                 self._tick()
                 self.store.x("UPDATE items SET lease_until=? WHERE id=? AND lease_owner=?", self.clock.now() + LEASE_SECS, item_id, self.worker)
                 if self.store.item(item_id)["state"] == before:
@@ -180,11 +183,14 @@ class Engine:
             if not crashed:
                 self.store.release(item_id, self.worker)
 
-    def _set(self, it: dict, state: str, **data) -> None:
+    def _set(self, it: dict, state: str, *, bump_version: bool = False, **data) -> None:
         with self.store.tx():
+            expected = (it["state"], it["version"])
+            if bump_version:
+                it["version"] += 1
             it["state"] = state
             it["data"].update(data)
-            self.store.save_item(it, self.clock.now(), self._fence)
+            self.store.save_item(it, self.clock.now(), self._fence, expected=expected)
             self.store.event(it["run_id"], it["id"], self.clock.now(), "state", {"state": state})
 
     def _task(self, it: dict, owner: str | None, reason: str) -> None:
@@ -312,7 +318,7 @@ class Engine:
             self._set(it, "ESCALATED", reason="drafting failed review twice", problems=rev["problems"])
             return
         with self.store.tx():
-            self.store.x("INSERT OR REPLACE INTO drafts VALUES(?,?,?,?,?,?,?,?,?)", it["id"], it["version"], draft["subject"], draft["body"], ctx["kind"],
+            self.store.x("INSERT INTO drafts VALUES(?,?,?,?,?,?,?,?,?)", it["id"], it["version"], draft["subject"], draft["body"], ctx["kind"],
                          ctx["stage"], it["data"]["required_role"], "ok", self.clock.now())
             tr.event("await_approval", "human", required_role=it["data"]["required_role"], draft_version=it["version"])
             self._set(it, "AWAITING_APPROVAL", ctx=ctx, draft_facts=facts)
@@ -327,10 +333,10 @@ class Engine:
         return dict(r[0]) if can_approve(r[0]["role"], it["data"]["required_role"]) else None
 
     def _invalidate(self, it: dict, why: str, state: str, **data) -> None:
-        had_approval = bool(self.store.q("SELECT 1 FROM approvals WHERE item_id=? AND draft_version=? AND decision='approve'", it["id"], it["version"]))
-        self._tr(it["id"]).event("invalidate_approval" if had_approval else "withdraw_draft", "policy", why=why)
-        it["version"] += 1
-        self._set(it, state, **data)
+        with self.store.tx():
+            had_approval = bool(self.store.q("SELECT 1 FROM approvals WHERE item_id=? AND draft_version=? AND decision='approve'", it["id"], it["version"]))
+            self._tr(it["id"]).event("invalidate_approval" if had_approval else "withdraw_draft", "policy", why=why)
+            self._set(it, state, bump_version=True, **data)
 
     # ---------------------------------------------------------------- re-checking before review and before handoff
     def _revalidate(self, it: dict, key: str | None = None) -> str:
@@ -393,18 +399,25 @@ class Engine:
             return
         self._fence = self.worker
         try:
-            it = self.store.item(item_id)
-            if it["state"] in ("AWAITING_APPROVAL", "APPROVED"):
-                self._revalidate(it)
-            elif (it["state"] in ("HELD", "ESCALATED") and it["data"].get("watermark")
-                  and self._watermark(it["customer_id"], it["invoice_id"]) != it["data"]["watermark"]):
-                self._set(it, "NEW")
+            while True:
+                it = self.store.item(item_id)
+                try:
+                    if it["state"] in ("AWAITING_APPROVAL", "APPROVED"):
+                        self._revalidate(it)
+                    # A skipped invoice can still receive a dispute. Re-read changed
+                    # correspondence so a manager can review the exact message.
+                    elif (it["state"] in ("HELD", "ESCALATED", "SKIPPED") and it["data"].get("watermark")
+                          and self._watermark(it["customer_id"], it["invoice_id"]) != it["data"]["watermark"]):
+                        self._set(it, "NEW")
+                    return
+                except ItemChanged:
+                    continue  # reviewers may edit or reject while the worker checks ledger facts
         finally:
             self._fence = None
             self.store.release(item_id, self.worker)
 
     def _send_ready(self, it: dict, key: str | None = None) -> str:
-        """'ok', 'stop' (item moved) or 'wait' (another attempt holds the account; nothing changes)."""
+        """'ok', 'stop' (item moved) or 'wait' (future run or another attempt holds the account)."""
         def gate(result: str) -> None:
             self._tr(it["id"]).event("send_gate", "policy", result=result)
 
@@ -414,6 +427,11 @@ class Engine:
             return "stop"
         if self._revalidate(it) != "ok":
             return "stop"
+        # A future date can preview the queue but cannot advance the actual
+        # contact cooldown. On dispatch _eff must equal the business day.
+        if self._run_asof(it) > self.today():
+            gate("waiting for the business date to reach the run date")
+            return "wait"
         if self._in_flight(it["customer_id"], exclude=key):
             return "wait"
         return "ok"
@@ -534,8 +552,10 @@ class Engine:
             return
 
         for attempt in range(self.max_send_attempts):
-            if self._send_ready(it, key) != "ok":
-                self._abandon(key, "send checks failed before handoff")
+            verdict = self._send_ready(it, key)
+            if verdict != "ok":
+                if verdict == "stop":
+                    self._abandon(key, "send checks failed before handoff")
                 return
             draft = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
             recipient = self.ledger.customers[it["customer_id"]].email
@@ -611,8 +631,7 @@ class Engine:
                     raise ValueError("record the evidence that the provider did not accept this message")
                 self.store.x("UPDATE outbox SET status='failed' WHERE key=?", key)
                 self._tr(item_id).event("reconcile", "human", result=f"{who} confirmed nothing was delivered: {note}")
-                it["version"] += 1
-                self._set(it, "NEW")
+                self._set(it, "NEW", bump_version=True)
             elif outcome == "delivered":
                 ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
                 if not self._try_accept(it, ob, self.gateway.find(key), recovered=True, manual_note=note):
@@ -656,10 +675,9 @@ class Engine:
             rev = self.reviewer.run({"subject": subject, "body": body}, it["data"]["ctx"], tr)
             if not rev["ok"]:
                 raise ReviewFailed(rev["problems"])
-            it["version"] += 1
-            self.store.x("INSERT INTO drafts VALUES(?,?,?,?,?,?,?,?,?)", item_id, it["version"], subject, body, it["data"]["ctx"]["kind"],
+            self.store.x("INSERT INTO drafts VALUES(?,?,?,?,?,?,?,?,?)", item_id, it["version"] + 1, subject, body, it["data"]["ctx"]["kind"],
                          it["data"]["ctx"]["stage"], it["data"]["required_role"], "ok", self.clock.now())
-            self._set(it, "AWAITING_APPROVAL", editors=sorted(set(it["data"].get("editors", [])) | {editor.strip()}))
+            self._set(it, "AWAITING_APPROVAL", bump_version=True, editors=sorted(set(it["data"].get("editors", [])) | {editor.strip()}))
             return {"item": item_id, "version": it["version"]}
 
     def resolve(self, customer_id: str, message_id: str, who: str, role: str, note: str = "", *, revision: str | None = None) -> dict:
@@ -716,8 +734,7 @@ class Engine:
             for row in self.store.q("SELECT id FROM items WHERE customer_id=? AND state IN ('HELD','ESCALATED','AWAITING_APPROVAL','APPROVED')", customer_id):
                 it = self.store.item(row["id"])
                 self._tr(it["id"]).event("resolution", "human", resolver=who, role=role, message=message_id, note=note)
-                it["version"] += 1
-                self._set(it, "NEW")
+                self._set(it, "NEW", bump_version=True)
                 moved.append(it["id"])
         return {"customer": customer_id, "message": message_id, "reassessed": moved}
 

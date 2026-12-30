@@ -37,6 +37,10 @@ class LeaseLost(Exception):
     """A worker tried to write an item whose lease had expired and been taken by another worker."""
 
 
+class ItemChanged(Exception):
+    """A reviewer or another worker changed the state or draft version since this read."""
+
+
 class Store:
     def __init__(self, path: str = ":memory:"):
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -95,12 +99,16 @@ class Store:
             out.append(d)
         return out
 
-    def save_item(self, item: dict, now: float, owner: str | None = None) -> None:
-        """With an owner the write is fenced: it fails if that worker no longer holds the item's lease."""
-        c = self.x("UPDATE items SET state=?, version=?, data=?, attempts=?, next_at=?, updated=? WHERE id=? AND (? IS NULL OR lease_owner=?)",
+    def save_item(self, item: dict, now: float, owner: str | None = None, *, expected: tuple[str, int] | None = None) -> None:
+        """Fence worker writes by lease and reject stale transitions, including concurrent human edits."""
+        state, version = expected or (None, None)
+        c = self.x("UPDATE items SET state=?, version=?, data=?, attempts=?, next_at=?, updated=? "
+                   "WHERE id=? AND (? IS NULL OR lease_owner=?) AND (? IS NULL OR (state=? AND version=?))",
                    item["state"], item["version"], json.dumps(item["data"], sort_keys=True, default=str), item["attempts"], item["next_at"], now,
-                   item["id"], owner, owner)
+                   item["id"], owner, owner, state, state, version)
         if c.rowcount != 1:
+            if expected and self.q("SELECT 1 FROM items WHERE id=? AND (? IS NULL OR lease_owner=?)", item["id"], owner, owner):
+                raise ItemChanged(item["id"])
             raise LeaseLost(item["id"])
         # Persist contact blocks alongside the decision that established them.
         # A later mailbox snapshot may omit or reclassify the original message.

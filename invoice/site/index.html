@@ -8,7 +8,9 @@
 a{color:var(--navy)}header{background:var(--navy);color:#fff;padding:26px 0 22px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 18px}header .wrap{padding:0 18px}
 h1{margin:0 0 6px;font-size:25px;letter-spacing:-.01em;line-height:1.2}header p{margin:0;color:#c9d4ea;max-width:780px}
-.tag{display:inline-block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;background:#ffffff1f;border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.project{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px}
+.project a{color:white;font-size:14px;text-underline-offset:3px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;background:#ffffff1f;border-radius:99px;padding:3px 10px}
 section{margin:22px 0}h2{font-size:18px;margin:0 0 4px;color:var(--navy)}h3{font-size:15px;margin:14px 0 4px;color:var(--navy)}.sub{color:var(--mut);margin:0 0 12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px}
 .nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
@@ -80,7 +82,8 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @media(max-width:560px){
  header{padding:16px 0}
  header p{font-size:14px}
- .tag{font-size:11px;margin-bottom:6px}
+ .tag{font-size:11px}
+ .project{margin-bottom:6px}
  .nav .wrap{padding:0 4px;justify-content:space-evenly;gap:0}
  .nav button{padding:12px 4px;font-size:14px;min-height:44px}
  .wrap,header .wrap{padding:0 12px}
@@ -110,11 +113,11 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 }
 </style>
 </head><body>
-<header><div class="wrap"><span class="tag">Portfolio demo · Habib Ferdous</span>
+<header><div class="wrap"><div class="project"><span class="tag">Portfolio demo · Habib Ferdous</span><a href="../../index.html">Back to Close Review</a></div>
 <h1>Invoice follow-up agent</h1>
 <p>Explore a recorded Python run with synthetic invoices and scripted rules. No email is sent.</p>
 <p class="integrity" id="integrity" role="status">Waiting for the saved run.</p>
-<a id="retry" href="./">Reload the replay</a></div></header>
+<a id="retry" href="./index.html">Reload the replay</a></div></header>
 <div class="nav" hidden><div class="wrap" role="tablist" aria-label="Sections" id="nav"></div></div>
 <noscript>Enable JavaScript to replay the examples or <a href="https://github.com/Coreibytes/Create-Coreibytes-close-review/tree/main/invoice">read the worked example on GitHub</a>.</noscript>
 <main class="wrap" hidden>

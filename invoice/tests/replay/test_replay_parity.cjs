@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const file = name => fs.readFileSync('site/' + name, 'utf8');
 const markup = file('index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
 function open(t) {
-  const app = new JSDOM(markup, {url: 'https://demo.example/#start', runScripts:'outside-only'});
+  const app = new JSDOM(markup, {url: 'https://demo.example/invoice/site/', runScripts:'outside-only'});
   const w = app.window, d = w.document;
   t.after(() => w.close());
   w.scrollTo = () => {};
@@ -35,14 +35,45 @@ function open(t) {
   return {w,d,el,text,press,choose,approve,card,row};
 }
 
-test('Trace must explain the late dispute after approval, even when no earlier reply existed', t => {
-  const {press,choose,approve,row,text}=open(t);
+test('Trace opens on the disputed invoice and explains its invalidated approval', t => {
+  const {press,choose,approve,row,text,el}=open(t);
   press('t-lab'); press('b-run'); approve('INV-2043');
   choose('s-dispute','INV-2043'); press('b-dispute'); press('b-send');
   assert.match(row('INV-2043'),/escalated/i);
-  press('t-why'); choose('trace-invoice','INV-2043');
-  assert.match(text('why-lines')+text('why-reply'),/disput|approval void|approval invalid|escalat/i,
-    'The trace reads the initial snapshot and omits the customer dispute and invalidated approval.');
+  press('t-why');
+  assert.equal(el('trace-invoice').value,'INV-2043');
+  assert.match(text('why-lines'),/approval voided|approval invalidated/i);
+  assert.match(text('why-reply'),/disput/i);
+});
+
+test('Back and Forward restore the selected panel after links and tab buttons', async t => {
+  const {w,el,press}=open(t);
+  function check(tab) {
+    assert.equal(w.location.hash,'#'+tab);
+    assert.equal(el('p-'+tab).hidden,false);
+    assert.equal(el('t-'+tab).getAttribute('aria-selected'),'true');
+  }
+  function move(direction) {
+    return new Promise(resolve=>{
+      w.addEventListener('hashchange',resolve,{once:true});
+      w.history[direction]();
+    });
+  }
+  check('start');
+  assert.equal(w.history.length,1);
+  press('case-trace');
+  check('why');
+  press('t-why');
+  assert.equal(w.history.length,2);
+  await move('back');
+  check('start');
+  await move('forward');
+  check('why');
+  press('t-lab');
+  check('lab');
+  await move('back');
+  check('why');
+  assert.equal(w.history.length,3);
 });
 
 test('Trace distinguishes recovered delivery from waiting for review', t => {

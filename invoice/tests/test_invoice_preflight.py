@@ -71,6 +71,31 @@ def test_dispute_on_existing_sibling_blocks_approved_reminder(world):
     assert world.store.item(item)["state"] in {"HELD", "ESCALATED"}
 
 
+def test_manager_can_resolve_a_new_dispute_on_a_skipped_sibling(world):
+    item = approve_brightline(world)
+    sibling = f"{world.rid}:INV-2049"
+    assert world.store.item(sibling)["state"] == "SKIPPED"
+    original_version = world.store.item(item)["version"]
+    world.ledger.add_message(Message("M-999", CUSTOMER, "2026-12-17",
+                                     "We dispute this invoice. The rate is wrong.", "INV-2049"))
+    world.eng.run(world.rid)
+    assert world.store.item(item)["state"] in {"HELD", "ESCALATED"}
+    assert not world.gw.deliveries
+    assert world.store.item(sibling)["data"]["cls"]["message"] == "M-999"
+    world.eng.resolve(CUSTOMER, "M-999", "morgan", "ar_manager",
+                      "Customer confirmed the corrected rate with the billing team.")
+    world.eng.run(world.rid)
+    refreshed = world.store.item(item)
+    assert refreshed["state"] == "AWAITING_APPROVAL"
+    assert refreshed["version"] > original_version
+    assert not world.gw.deliveries
+    world.eng.decide_approval(item, "pat", "ar_clerk", "approve", version=refreshed["version"])
+    world.eng.run(world.rid)
+    world.eng.run(world.rid)
+    assert world.store.item(item)["state"] == "SENT"
+    assert len(world.gw.deliveries) == 1
+
+
 def test_paid_while_in_outbox_prevents_first_delivery(world):
     item = approve_brightline(world)
     world.eng._advance(item, stop_at="SENDING")
