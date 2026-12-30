@@ -2,11 +2,11 @@
 
 A manager approves a request for a missing bank statement. One minute later, the client uploads a file. **Should the reminder still go out?**
 
-[**Download the working demo**](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Rollout guide](pilot.md) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
+[**Try the demo**](https://coreibytes.github.io/Create-Coreibytes-close-review/) · [Offline download](https://github.com/Coreibytes/Create-Coreibytes-close-review/raw/refs/heads/main/Close-Review.html) · [Rollout guide](pilot.md) · [Review exercise](skill/review.md) · [Invoice workflow](invoice/README.md)
 
-Open the downloaded HTML file in a browser. It works offline. All records are fictional. No messages are sent.
+Run the demo online or open the downloaded HTML file offline. All records are fictional. No messages are sent.
 
-![Close Review shows one complete statement, a misleading filename at a second firm and the request awaiting a manager](preview/review.jpg)
+[![Close Review shows one complete statement, a misleading filename at a second firm and the request awaiting a manager](preview/review.jpg)](https://coreibytes.github.io/Create-Coreibytes-close-review/)
 
 ## Try it in three clicks
 
@@ -61,7 +61,7 @@ Both firms’ samples share one browser. Roles and uploads are simulated. Histor
 
 ## Try a second workflow
 
-The [invoice replay](invoice/README.md) applies the same question to collections. If a payment or dispute arrives after approval, should the reminder go out? The Python engine also tests recovery after a provider accepts a message but the worker crashes.
+The [invoice replay](https://coreibytes.github.io/Create-Coreibytes-close-review/invoice/site/) applies the same question to collections. If a payment or dispute arrives after approval, should the reminder go out? The Python engine also tests recovery after a provider accepts a message but the worker crashes.
 
 ## Run locally
 
