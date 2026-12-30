@@ -1,0 +1,14 @@
+{
+ "classify_v2_min_accuracy": 0.8,
+ "classify_v2_must_beat_v1_by": 0.2,
+ "book_v2_min_match": 1.0,
+ "trials": 200,
+ "kill_steps": 35,
+ "trials_invariant_violations_max": 0,
+ "trials_min_crash_window_share": 0.1,
+ "incident_regressions_v2_must_pass": true,
+ "trials_blind_unsafe_per_send_max": 0.1,
+ "min_classify_cases": 42,
+ "min_incidents": 2,
+ "item_correct_min": 0.95
+}
